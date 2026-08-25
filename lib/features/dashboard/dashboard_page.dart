@@ -29,7 +29,7 @@ class _DashboardPageState extends State<DashboardPage> {
   DateTime focusedDay = DateTime.now();
   DateTime selectedDay = DateTime.now();
   List<Session> sessionsForSelectedDay = [];
-  final chartColors = ChartColors();  // This should work now with the proper import
+  final chartColors = ChartColors();
 
   void initState() {
     super.initState();
