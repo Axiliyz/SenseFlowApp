@@ -1,6 +1,6 @@
+import '../../../widgets/chart_zoom.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'dart:math' as math;
 import '../../../utils/chart_colors.dart';
 import '../../../utils/stats.dart';
 import '../../../models/session.dart';
@@ -53,6 +53,14 @@ class SingleGraphCard extends StatefulWidget {
 
 class _SingleGraphCardState extends State<SingleGraphCard> {
   ChartFilter _currentFilter = ChartFilter.none;
+  final _zoom = TransformationController();
+  final _chartKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _zoom.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,12 +70,10 @@ class _SingleGraphCardState extends State<SingleGraphCard> {
     final maxY = filteredData.map((e) => e.y).reduce((a,b) => a > b ? a : b) + (widget.isResistance ? 50 : 10);
     final minVal = filteredData.map((e) => e.y).reduce((a,b) => a < b ? a : b);
     final minY = (widget.isResistance ? (minVal > 50 ? minVal - 50 : 0) : (minVal > 10 ? minVal - 10 : 0)).toDouble();
-    final stats = Statistics.calculate(filteredData);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final tooltipBg = isDark ? const Color(0xFF0E1420) : Colors.white;
     final tooltipText = isDark ? Colors.white : const Color(0xFF0F1A2B);
-    final tooltipBorder = isDark ? Colors.black.withOpacity(0.12) : Colors.black.withOpacity(0.08);
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
@@ -88,6 +94,8 @@ class _SingleGraphCardState extends State<SingleGraphCard> {
                   fontWeight: FontWeight.bold
                 )
               ),
+              const Spacer(),
+              ChartZoomButtons(controller: _zoom, chartKey: _chartKey),
               PopupMenuButton<ChartFilter>(
                 initialValue: _currentFilter,
                 onSelected: (filter) => setState(() => _currentFilter = filter),
@@ -113,8 +121,10 @@ class _SingleGraphCardState extends State<SingleGraphCard> {
           const SizedBox(height: 12),
           
           SizedBox(
+  key: _chartKey,
   height: 160,
   child: LineChart(
+    transformationConfig: chartZoomConfig(_zoom),
     LineChartData(
       minY: minY,
       maxY: maxY.toDouble(),
@@ -163,7 +173,10 @@ class _SingleGraphCardState extends State<SingleGraphCard> {
           sideTitles: SideTitles(
             showTitles: true,
             reservedSize: 36,
-            getTitlesWidget: (v, _) => Text(
+            // fl_chart всегда подписывает min и max оси, они налезают на соседние метки
+            getTitlesWidget: (v, meta) => v % meta.appliedInterval != 0
+                ? const SizedBox.shrink()
+                : Text(
               v.toStringAsFixed(0),
               style: TextStyle(
                 color: axisTextColor(context),
@@ -179,9 +192,9 @@ class _SingleGraphCardState extends State<SingleGraphCard> {
           sideTitles: SideTitles(
             showTitles: true,
             reservedSize: 24,
-            interval: 2,
             getTitlesWidget: (value, meta) {
-              if (value % 2 != 0 ||
+              // интервал подбирает fl_chart под текущий масштаб, края оси пропускаем
+              if (value % meta.appliedInterval != 0 ||
                   widget.currentSession == null ||
                   filteredData.isEmpty) {
                 return const SizedBox.shrink();
@@ -210,8 +223,9 @@ class _SingleGraphCardState extends State<SingleGraphCard> {
 
           const SizedBox(height: 8),
           StatsExpander(
-            stats: Statistics.calculate(filteredData),
+            stats: Statistics.calculate(filteredData, pulse: !widget.isResistance),
             title: widget.title,
+            hrv: !widget.isResistance,
           ),
           ],
       ),
@@ -244,6 +258,14 @@ class DoubleGraphCard extends StatefulWidget {
 class _DoubleGraphCardState extends State<DoubleGraphCard> {
   ChartFilter _filter1 = ChartFilter.none;
   ChartFilter _filter2 = ChartFilter.none;
+  final _zoom = TransformationController();
+  final _chartKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _zoom.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -259,8 +281,6 @@ class _DoubleGraphCardState extends State<DoubleGraphCard> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final tooltipBg   = isDark ? const Color(0xFF0E1420) : Colors.white;
     final tooltipText = isDark ? Colors.white : const Color(0xFF0F1A2B);
-    final tooltipBorder = isDark ? Colors.black.withOpacity(0.12)
-                                : Colors.black.withOpacity(0.08);
         
 
     return Container(
@@ -283,6 +303,7 @@ class _DoubleGraphCardState extends State<DoubleGraphCard> {
               ),
               Row(
                 children: [
+                  ChartZoomButtons(controller: _zoom, chartKey: _chartKey),
                   PopupMenuButton<ChartFilter>(
                     initialValue: _filter1,
                     onSelected: (filter) => setState(() => _filter1 = filter),
@@ -366,8 +387,10 @@ class _DoubleGraphCardState extends State<DoubleGraphCard> {
           ),
           const SizedBox(height: 8),
           SizedBox(
+            key: _chartKey,
             height: 300,
             child: LineChart(
+              transformationConfig: chartZoomConfig(_zoom),
               LineChartData(
                 minY: minY,
                 maxY: maxY,
@@ -430,76 +453,23 @@ class _DoubleGraphCardState extends State<DoubleGraphCard> {
             children: [
               Expanded(
                 child: StatsExpander(
-                  stats: Statistics.calculate(filteredData1),
+                  stats: Statistics.calculate(filteredData1, pulse: true),
                   title: 'Пульс 1',
+                  hrv: true,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: StatsExpander(
-                  stats: Statistics.calculate(filteredData2),
+                  stats: Statistics.calculate(filteredData2, pulse: true),
                   title: 'Пульс 2',
+                  hrv: true,
                 ),
               ),
             ],
           ),
         ],
       ),
-    );
-  }
-}
-
-class _FilterButton extends StatelessWidget {
-  final Color color;
-  final String filterName;
-
-  const _FilterButton({
-    required this.color,
-    required this.filterName,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            margin: const EdgeInsets.only(right: 4),
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
-          ),
-          Text(filterName),
-          const Icon(Icons.arrow_drop_down),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatsCompact extends StatelessWidget {
-  final Statistics stats;
-  final String title;
-  const _StatsCompact({required this.stats, required this.title});
-  @override
-  Widget build(BuildContext context) {
-    Text row(String k, double v, {String s=''}) => Text('$k: ${v.toStringAsFixed(2)}$s');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 4),
-        row('Среднее', stats.mean),
-        row('Станд. откл.', stats.stdDev),
-        row('Мин', stats.min),
-        row('Макс', stats.max),
-        row('Медиана', stats.median),
-      ],
     );
   }
 }

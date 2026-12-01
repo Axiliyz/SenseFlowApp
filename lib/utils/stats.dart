@@ -14,7 +14,9 @@ class Statistics {
     required this.linearTrend, required this.quadraticTrend,
   });
 
-  static Statistics calculate(List<FlSpot> data) {
+  /// [pulse]: значения — пульс в уд/мин, тогда SDNN, RMSSD и pNN50 считаются
+  /// по интервалам между ударами (мс). Для остальных сигналов они равны 0.
+  static Statistics calculate(List<FlSpot> data, {bool pulse = false}) {
     if (data.isEmpty) {
       return Statistics(
         mean:0,stdDev:0,min:0,max:0,median:0,variance:0,range:0,mode:0,q1:0,q3:0,cv:0,
@@ -48,19 +50,28 @@ class Statistics {
     final rsd = stdDev / mean * 100;
     final outliers = values.where((x)=>(x-mean).abs()>2*stdDev).toList();
 
-    final sdnn = stdDev;
-    double ssd = 0; for (int i=1;i<values.length;i++) { ssd += pow(values[i]-values[i-1],2); }
-    final rmssd = sqrt(ssd / (values.length-1));
-    int nn50=0; for (int i=1;i<values.length;i++) {
-      if ((values[i]-values[i-1]).abs()>50) nn50++;
+    // Хронологический порядок: values выше отсортированы и для ВСР и трендов не годятся
+    final seq = data.map((e)=>e.y).toList();
+    final rr = pulse ? seq.where((b)=>b>0).map((b)=>60000/b).toList() : <double>[];
+    double sdnn=0, rmssd=0, pnn50=0;
+    if (rr.length > 1) {
+      final rrMean = rr.reduce((a,b)=>a+b) / rr.length;
+      sdnn = sqrt(rr.map((x)=>pow(x-rrMean,2)).reduce((a,b)=>a+b) / rr.length);
+      double ssd = 0; int nn50 = 0;
+      for (int i=1;i<rr.length;i++) {
+        final d = rr[i]-rr[i-1];
+        ssd += d*d;
+        if (d.abs() > 50) nn50++;
+      }
+      rmssd = sqrt(ssd / (rr.length-1));
+      pnn50 = nn50 / (rr.length-1) * 100;
     }
-    final pnn50 = (nn50 / (values.length-1)) * 100;
 
     final stabilityCoeff = min / max;
     final stabilityIndex = mean / stdDev;
 
-    double sumX=0,sumY=0,sumXY=0,sumX2=0,sumX3=0,sumX4=0,sumX2Y=0;
-    for (int i=0;i<values.length;i++) { sumX+=i; sumY+=values[i]; sumXY+=i*values[i]; sumX2+=i*i; sumX3+=i*i*i; sumX4+=i*i*i*i; sumX2Y+=i*i*values[i]; }
+    double sumX=0,sumY=0,sumXY=0,sumX2=0,sumX4=0,sumX2Y=0;
+    for (int i=0;i<seq.length;i++) { sumX+=i; sumY+=seq[i]; sumXY+=i*seq[i]; sumX2+=i*i; sumX4+=i*i*i*i; sumX2Y+=i*i*seq[i]; }
     final n=values.length.toDouble();
     final linearTrend = (n*sumXY - sumX*sumY) / (n*sumX2 - sumX*sumX);
     final quadraticTrend = (n*sumX2Y - sumX2*sumY) / (n*sumX4 - sumX2*sumX2);

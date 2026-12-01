@@ -51,7 +51,7 @@ class TxtTableExport {
     String? overrideDelimiter,
     bool openAfterSave = true,
   }) async {
-    final parsed = _parse(utf8.encode(content) as Uint8List, overrideDelimiter: overrideDelimiter);
+    final parsed = _parse(utf8.encode(content), overrideDelimiter: overrideDelimiter);
     await const ExportService().exportCsv(
       fileNameWithoutExt: fileBase,
       headers: parsed.headers,
@@ -66,7 +66,7 @@ class TxtTableExport {
     String? overrideDelimiter,
     bool openAfterSave = true,
   }) async {
-    final parsed = _parse(utf8.encode(content) as Uint8List, overrideDelimiter: overrideDelimiter);
+    final parsed = _parse(utf8.encode(content), overrideDelimiter: overrideDelimiter);
     await const ExportService().exportXlsx(
       fileNameWithoutExt: fileBase,
       headers: parsed.headers,

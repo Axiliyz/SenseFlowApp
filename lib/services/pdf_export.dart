@@ -5,7 +5,6 @@ import 'package:printing/printing.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:fl_chart/fl_chart.dart';
 import 'dart:ui' as ui;
-import 'dart:typed_data';
 import '../models/session.dart';
 import '../utils/stats.dart';
 import '../utils/chart_colors.dart';
@@ -16,7 +15,6 @@ Future<void> exportToPdf(BuildContext context, Session session) async {
   final pdf = pw.Document();
   final chartColors = ChartColors();
 
-  // Создаем графики
   final pulse1Image = await _createChartImage(context, session.pulse1, 'Пульс 1', chartColors.pulse1(context), session.durationInSeconds);
   final pulse2Image = await _createChartImage(context, session.pulse2, 'Пульс 2', chartColors.pulse2(context), session.durationInSeconds);
   final resistanceImage = await _createChartImage(context, session.resistance, 'Сопротивление', chartColors.resistance(context), session.durationInSeconds);
@@ -193,7 +191,6 @@ Future<pw.ImageProvider?> _createChartImage(BuildContext context, List<FlSpot> d
   if (data.isEmpty) return null;
 
   try {
-    // Создаем красивый график используя Canvas
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     const size = Size(500, 300);
@@ -209,7 +206,6 @@ Future<pw.ImageProvider?> _createChartImage(BuildContext context, List<FlSpot> d
     
     if (data.length < 2) return null;
     
-    // Находим диапазоны
     final yValues = data.map((e) => e.y).toList();
     final minY = yValues.reduce((a, b) => a < b ? a : b);
     final maxY = yValues.reduce((a, b) => a > b ? a : b);

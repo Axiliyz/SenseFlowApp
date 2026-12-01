@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+
+  analytics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies (without Jupyter and plotting)
+        run: |
+          grep -vE '^(jupyter|jupyterlab|matplotlib|seaborn|plotly)==' requirements.txt > requirements-ci.txt
+          pip install -r requirements-ci.txt
+      - name: API imports
+        run: python -c "import analytics.api.endpoints"
+      - name: Analytics demo
+        run: python analytics/demo_quick_test.py

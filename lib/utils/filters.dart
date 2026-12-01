@@ -119,7 +119,6 @@ extension ChartFilterExt on ChartFilter {
       // Predict
       var p_pred = p + q;
       
-      // Update
       var k = p_pred / (p_pred + r);  // Kalman gain
       x = x + k * (spot.y - x);
       p = (1 - k) * p_pred;
@@ -194,12 +193,10 @@ extension ChartFilterExt on ChartFilter {
 
   List<FlSpot> _applyButterworth(List<FlSpot> data, {
     double cutoff = 0.1,  // Normalized cutoff frequency (0 to 1)
-    int order = 2,        // Filter order
   }) {
     if (data.length < 3) return data;
     final result = <FlSpot>[];
     
-    // Compute filter coefficients
     final double omega = 2.0 * math.pi * cutoff;
     final double alpha = math.sin(omega) / 2.0;
     final double cosw = math.cos(omega);
@@ -217,7 +214,6 @@ extension ChartFilterExt on ChartFilter {
       (1.0 - alpha) / a0,
     ];
     
-    // Apply filter
     final List<double> x = [data[0].y, data[0].y];  // Input buffer
     final List<double> y = [data[0].y, data[0].y];  // Output buffer
     
@@ -227,7 +223,6 @@ extension ChartFilterExt on ChartFilter {
       x[1] = spot.y;
       y[0] = y[1];
       
-      // Apply filter
       y[1] = b[0] * x[1] + b[1] * x[0] + b[2] * x[0]
            - a[1] * y[0] - a[2] * y[0];
       

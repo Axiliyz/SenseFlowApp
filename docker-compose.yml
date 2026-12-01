@@ -1,0 +1,84 @@
+version: '3.8'
+
+services:
+  # Main Analytics API
+  analytics-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: senseflow-analytics
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - LOG_LEVEL=info
+      - MAX_WORKERS=4
+    volumes:
+      - ./analytics:/app/analytics
+      - model-storage:/app/models
+    restart: unless-stopped
+    networks:
+      - senseflow-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Redis for model caching (optional)
+  redis:
+    image: redis:7-alpine
+    container_name: senseflow-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    networks:
+      - senseflow-network
+    command: redis-server --appendonly yes
+
+  # PostgreSQL for persistent storage (optional)
+  postgres:
+    image: postgres:15-alpine
+    container_name: senseflow-postgres
+    environment:
+      POSTGRES_USER: senseflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+      POSTGRES_DB: senseflow_analytics
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - senseflow-network
+
+  # Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: senseflow-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - analytics-api
+    restart: unless-stopped
+    networks:
+      - senseflow-network
+
+volumes:
+  model-storage:
+    driver: local
+  redis-data:
+    driver: local
+  postgres-data:
+    driver: local
+
+networks:
+  senseflow-network:
+    driver: bridge

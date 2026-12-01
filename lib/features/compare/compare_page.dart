@@ -1,3 +1,4 @@
+import '../../widgets/chart_zoom.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../models/session.dart';
@@ -16,7 +17,6 @@ class ComparePage extends StatefulWidget {
 class _ComparePageState extends State<ComparePage> {
   Session? a;
   Session? b;
-  final chartColors = ChartColors();  // Add this line
 
   @override
   void initState() {
@@ -60,8 +60,8 @@ class _ComparePageState extends State<ComparePage> {
                       spacing: 12,
                       runSpacing: 8,
                       children: [
-                        _LegendDot(color: _lineColorA(context), label: _labelOf(a!)),
-                        _LegendDot(color: _lineColorB(context), label: _labelOf(b!)),
+                        _LegendDot(color: _colorA(context), label: _labelOf(a!)),
+                        _LegendDot(color: _colorB(context), label: _labelOf(b!)),
                       ],
                     ),
                 ],
@@ -76,8 +76,8 @@ class _ComparePageState extends State<ComparePage> {
                 dataB: b!.pulse1,
                 durA: a!.durationInSeconds,
                 durB: b!.durationInSeconds,
-                colorA: _lineColorA(context),
-                colorB: _altColorA(context),
+                colorA: _colorA(context),
+                colorB: _colorB(context),
               ),
               _CompareLineCard(
                 title: 'Пульс 2',
@@ -85,8 +85,8 @@ class _ComparePageState extends State<ComparePage> {
                 dataB: b!.pulse2,
                 durA: a!.durationInSeconds,
                 durB: b!.durationInSeconds,
-                colorA: _lineColorB(context),
-                colorB: _altColorB(context),
+                colorA: _colorA(context),
+                colorB: _colorB(context),
               ),
               _CompareLineCard(
                 title: 'Сопротивление',
@@ -94,10 +94,8 @@ class _ComparePageState extends State<ComparePage> {
                 dataB: b!.resistance,
                 durA: a!.durationInSeconds,
                 durB: b!.durationInSeconds,
-                colorA: chartColors.resistance(context),  // Changed this line
-                colorB: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFFFFD166) // янтарь в дарке
-                    : const Color(0xFF9C6B00), // тёплый тёмно‑янтарный в лайте
+                colorA: _colorA(context),
+                colorB: _colorB(context),
               ),
             ]
             else
@@ -144,23 +142,9 @@ class _ComparePageState extends State<ComparePage> {
       '${s.date.minute.toString().padLeft(2,'0')}:'
       '${s.date.second.toString().padLeft(2,'0')}';
 
-  // Базовые пары цветов (контрастные и согласованные с твоей палитрой)
-  Color _lineColorA(BuildContext context) => Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFF00E5FF) // яркий циан
-      : const Color(0xFF2C7BE5); // насыщенно‑синий
-
-  Color _lineColorB(BuildContext context) => Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFF7A5CFF) // фиолет
-      : const Color(0xFFFF7A7A); // коралл
-
-  // Дополнительные оттенки, чтобы «Пульс 1» и «Пульс 2» в паре не конфликтовали
-  Color _altColorA(BuildContext context) => Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFF00BFA5) // бирюза
-      : const Color(0xFF4FC3F7); // голубой
-
-  Color _altColorB(BuildContext context) => Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFFB388FF) // светлее фиолет
-      : const Color(0xFFFFA6A6); // светлее коралл
+  // Сессия A всегда в основном цвете темы, сессия B во втором, на всех графиках и в легенде
+  Color _colorA(BuildContext context) => Theme.of(context).colorScheme.primary;
+  Color _colorB(BuildContext context) => Theme.of(context).colorScheme.secondary;
 }
 
 class _LegendDot extends StatelessWidget {
@@ -216,6 +200,14 @@ class _CompareLineCard extends StatefulWidget {
 class _CompareLineCardState extends State<_CompareLineCard> {
   ChartFilter _filterA = ChartFilter.none;
   ChartFilter _filterB = ChartFilter.none;
+  final _zoom = TransformationController();
+  final _chartKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _zoom.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -224,9 +216,7 @@ class _CompareLineCardState extends State<_CompareLineCard> {
     final filteredDataA = _filterA.apply(widget.dataA);
     final filteredDataB = _filterB.apply(widget.dataB);
 
-    // Fix data references
     final durA = widget.durA;
-    final durB = widget.durB;
     final dataA = widget.dataA;
     final dataB = widget.dataB;
 
@@ -285,6 +275,7 @@ class _CompareLineCardState extends State<_CompareLineCard> {
               ),
               Row(
                 children: [
+                  ChartZoomButtons(controller: _zoom, chartKey: _chartKey),
                   _FilterButton(
                     currentFilter: _filterA,
                     onChanged: (f) => setState(() => _filterA = f),
@@ -304,8 +295,10 @@ class _CompareLineCardState extends State<_CompareLineCard> {
           ),
           const SizedBox(height: 12),
           SizedBox(
+            key: _chartKey,
             height: 180,
             child: LineChart(
+              transformationConfig: chartZoomConfig(_zoom),
               LineChartData(
                 minY: minY, maxY: maxY,
                 backgroundColor: Colors.transparent,
@@ -339,7 +332,10 @@ class _CompareLineCardState extends State<_CompareLineCard> {
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true, reservedSize: 36,
-                      getTitlesWidget: (v, _) => Text(
+                      // fl_chart всегда подписывает min и max оси, они налезают на соседние метки
+                      getTitlesWidget: (v, meta) => v % meta.appliedInterval != 0
+                          ? const SizedBox.shrink()
+                          : Text(
                         v.toStringAsFixed(0),
                         style: TextStyle(color: axisTextColor(context), fontSize: 12, fontWeight: FontWeight.w600),
                       ),
@@ -349,8 +345,9 @@ class _CompareLineCardState extends State<_CompareLineCard> {
                   topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
-                      showTitles: true, reservedSize: 24, interval: 2,
+                      showTitles: true, reservedSize: 24,
                       getTitlesWidget: (value, meta) {
+                        if (value % meta.appliedInterval != 0) return const SizedBox.shrink();
                         // нижняя ось — секунды для A, если она есть; если нет, покажем индекс
                         if (dataA.isEmpty) {
                           return Text(value.toStringAsFixed(0),

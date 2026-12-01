@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../models/session.dart';
-import '../../../widgets/neon_card.dart';
 import '../../../utils/ai_rules.dart';
 
 class AiSummaryCard extends StatelessWidget {
@@ -12,60 +12,149 @@ class AiSummaryCard extends StatelessWidget {
     if (session == null) return const SizedBox.shrink();
     final a = analyzeSession(session!);
     final c = aiColor(context, a.level);
+    final on = Theme.of(context).colorScheme.onSurface;
 
-    return NeonCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Icon(aiIcon(a.level), color: c, size: 24),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(a.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800, color: c)),
-                const SizedBox(height: 2),
-                Text(a.subtitle, style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.75))),
-              ]),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Theme.of(context).colorScheme.surface,
+        border: Border.all(color: on.withOpacity(0.08)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: c.withOpacity(0.18),
+                  border: Border.all(color: c.withOpacity(0.35)),
+                ),
+                alignment: Alignment.center,
+                child: Icon(aiIcon(a.level), color: c, size: 22),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(
+                    'Аналитика сессии',
+                    style: GoogleFonts.manrope(
+                      color: c,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    a.title,
+                    style: GoogleFonts.fraunces(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: on,
+                      letterSpacing: -0.4,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    a.subtitle,
+                    style: GoogleFonts.manrope(
+                      color: on.withOpacity(0.7),
+                      fontSize: 14,
+                      height: 1.5,
+                    ),
+                  ),
+                ]),
+              ),
+            ]),
+            if (a.reasons.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: a.reasons.map((r) => _pill(context, r, c)).toList(),
+              ),
+            ],
+            const SizedBox(height: 22),
+            Container(height: 1, color: on.withOpacity(0.08)),
+            const SizedBox(height: 18),
+            Row(children: [
+              Text(
+                'Рекомендации',
+                style: GoogleFonts.manrope(
+                  color: on.withOpacity(0.7),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0,
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: a.suggestions.map((t) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.only(top: 7, right: 12),
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: c,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        t,
+                        style: GoogleFonts.manrope(
+                          color: on.withOpacity(0.85),
+                          fontSize: 14,
+                          height: 1.55,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )).toList(),
             ),
-          ]),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8, runSpacing: 8,
-            children: a.reasons.map((r) => _pill(context, r)).toList(),
-          ),
-          const SizedBox(height: 12),
-          Text('Рекомендации', style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: a.suggestions.map((t)=> Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(children: [
-                Icon(Icons.chevron_right, size: 18, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
-                const SizedBox(width: 4),
-                Expanded(child: Text(t)),
-              ]),
-            )).toList(),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _pill(BuildContext context, String text) {
+  Widget _pill(BuildContext context, String text, Color accent) {
+    final on = Theme.of(context).colorScheme.onSurface;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: Theme.of(context).brightness == Brightness.dark
-            ? Colors.white.withOpacity(0.06)
-            : const Color(0xFFEFF5FF),
+        color: Theme.of(context).colorScheme.surface.withOpacity(0.65),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Theme.of(context).dividerColor),
+        border: Border.all(color: on.withOpacity(0.08)),
       ),
-      child: Text(text, style: TextStyle(
-        color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 6,
+          height: 6,
+          margin: const EdgeInsets.only(right: 8),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: accent),
+        ),
+        Text(
+          text,
+          style: GoogleFonts.manrope(
+            color: on.withOpacity(0.85),
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ]),
     );
   }
 }

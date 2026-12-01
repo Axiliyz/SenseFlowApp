@@ -4,7 +4,8 @@ import '../../../../utils/stats.dart';
 class StatsExpander extends StatefulWidget {
   final Statistics stats;
   final String title;
-  const StatsExpander({super.key, required this.stats, required this.title});
+  final bool hrv;
+  const StatsExpander({super.key, required this.stats, required this.title, this.hrv = false});
 
   @override
   State<StatsExpander> createState() => _StatsExpanderState();
@@ -60,11 +61,13 @@ class _StatsExpanderState extends State<StatsExpander> {
                   const Text('Форма распределения:', style: TextStyle(fontWeight: FontWeight.bold)),
                   row('Асимметрия', s.skewness),
                   row('Эксцесс', s.kurtosis),
-                  const Divider(),
-                  const Text('ВСР:', style: TextStyle(fontWeight: FontWeight.bold)),
-                  row('SDNN', s.sdnn),
-                  row('RMSSD', s.rmssd),
-                  row('pNN50', s.pnn50, s: '%'),
+                  if (widget.hrv) ...[
+                    const Divider(),
+                    const Text('ВСР (интервалы между ударами, мс):', style: TextStyle(fontWeight: FontWeight.bold)),
+                    row('SDNN', s.sdnn),
+                    row('RMSSD', s.rmssd),
+                    row('pNN50', s.pnn50, s: '%'),
+                  ],
                   const Divider(),
                   const Text('Стабильность:', style: TextStyle(fontWeight: FontWeight.bold)),
                   row('Коэф. стабильности', s.stabilityCoeff),

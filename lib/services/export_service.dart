@@ -86,7 +86,7 @@ class ExportService {
       ext: fileName.split('.').last,
       mimeType: mimeType,
     );
-    return savedPath ?? '';
+    return savedPath;
   }
 
   void _autosizeColumn(Sheet sheet, int colIndex, List<List<dynamic>> table) {

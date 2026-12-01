@@ -1,5 +1,4 @@
 // GENERATED: Export tables directly from parsed .txt (Session)
-import 'package:fl_chart/fl_chart.dart';
 import '../models/session.dart';
 import 'export_service.dart';
 

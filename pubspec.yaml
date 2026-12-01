@@ -10,9 +10,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   fl_chart: ^0.70.0
   file_picker: ^6.1.1
-  google_fonts: ^5.0.0
+  google_fonts: ^6.3.2
   table_calendar: ^3.0.9
   path: ^1.9.0
   path_provider: ^2.1.2

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../widgets/neon_card.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -15,142 +16,251 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final on = Theme.of(context).colorScheme.onSurface;
+    final scheme = Theme.of(context).colorScheme;
 
     String lastStr = lastSessionDate != null
-        ? '${lastSessionDate!.day.toString().padLeft(2,'0')}.'
-          '${lastSessionDate!.month.toString().padLeft(2,'0')}.'
-          '${lastSessionDate!.year} '
-          '${lastSessionDate!.hour.toString().padLeft(2,'0')}:'
-          '${lastSessionDate!.minute.toString().padLeft(2,'0')}'
-        : 'Нет данных';
+        ? '${lastSessionDate!.day.toString().padLeft(2, '0')}.'
+            '${lastSessionDate!.month.toString().padLeft(2, '0')}.'
+            '${lastSessionDate!.year} '
+            '${lastSessionDate!.hour.toString().padLeft(2, '0')}:'
+            '${lastSessionDate!.minute.toString().padLeft(2, '0')}'
+        : '—';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Личный кабинет')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(12, 16, 12, 24),
-        child: Column(
-          children: [
-            NeonCard(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 32,
-                    backgroundColor: Theme.of(context).colorScheme.secondary.withOpacity(0.25),
-                    child: Text('SF', style: TextStyle(color: on, fontWeight: FontWeight.w700)),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Пользователь SenseFlow', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: on)),
-                        const SizedBox(height: 6),
-                        Text('user@senseflow.app', style: TextStyle(color: on.withOpacity(0.7))),
-                      ],
-                    ),
-                  ),
-                  FilledButton(
-                    onPressed: () {},
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.secondary,
-                      foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      elevation: 0,
-                    ),
-                    child: const Text('Редактировать'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            NeonCard(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
+      appBar: AppBar(
+        title: const Text('Профиль'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Stat tiles
+                Row(
                   children: [
-                    Expanded(child: _StatTile(label: 'Всего сеансов', value: '$totalSessions')),
-                    const SizedBox(width: 12),
-                    Expanded(child: _StatTile(label: 'Последний сеанс', value: lastStr)),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            NeonCard(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Тема и интерфейс', style: TextStyle(fontWeight: FontWeight.w700, color: on)),
-                    const SizedBox(height: 12),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.brightness_6),
-                      title: const Text('Переключить светлую/тёмную тему'),
-                      trailing: Switch(
-                        value: Theme.of(context).brightness == Brightness.dark,
-                        onChanged: (_) {
-                          themeNotifier.value =
-                            themeNotifier.value == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
-                        },
+                    Expanded(
+                      child: _StatTile(
+                        eyebrow: 'Всего',
+                        value: '$totalSessions',
+                        label: 'сессий',
+                        accent: scheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _StatTile(
+                        eyebrow: 'Последняя',
+                        value: lastStr,
+                        label: 'запись',
+                        accent: scheme.secondary,
+                        compact: true,
                       ),
                     ),
                   ],
                 ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            NeonCard(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Аккаунт', style: TextStyle(fontWeight: FontWeight.w700, color: on)),
-                    const SizedBox(height: 12),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.logout),
-                      title: const Text('Выйти из аккаунта'),
-                      onTap: () => Navigator.of(context).pop(),
-                    ),
-                  ],
+                const SizedBox(height: 16),
+
+                // Theme card
+                NeonCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _SectionTitle(title: 'Внешний вид', accent: scheme.primary),
+                      const SizedBox(height: 14),
+                      ValueListenableBuilder<ThemeMode>(
+                        valueListenable: themeNotifier,
+                        builder: (_, mode, __) {
+                          return Row(
+                            children: [
+                              _ThemeOption(
+                                label: 'Светлая',
+                                icon: Icons.light_mode_outlined,
+                                selected: mode == ThemeMode.light,
+                                onTap: () => themeNotifier.value = ThemeMode.light,
+                              ),
+                              const SizedBox(width: 12),
+                              _ThemeOption(
+                                label: 'Тёмная',
+                                icon: Icons.dark_mode_outlined,
+                                selected: mode == ThemeMode.dark,
+                                onTap: () => themeNotifier.value = ThemeMode.dark,
+                              ),
+                              const SizedBox(width: 12),
+                              _ThemeOption(
+                                label: 'Системная',
+                                icon: Icons.settings_suggest_outlined,
+                                selected: mode == ThemeMode.system,
+                                onTap: () => themeNotifier.value = ThemeMode.system,
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _StatTile extends StatelessWidget {
-  final String label;
-  final String value;
-  const _StatTile({required this.label, required this.value});
+class _SectionTitle extends StatelessWidget {
+  final String title;
+  final Color accent;
+  const _SectionTitle({required this.title, required this.accent});
 
   @override
   Widget build(BuildContext context) {
     final on = Theme.of(context).colorScheme.onSurface;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withOpacity(0.9),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: on.withOpacity(0.06)),
-      ),
+    return Row(
+      children: [
+        Text(
+          title,
+          style: GoogleFonts.manrope(
+            color: on.withOpacity(0.7),
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  final String eyebrow;
+  final String value;
+  final String label;
+  final Color accent;
+  final bool compact;
+  const _StatTile({
+    required this.eyebrow,
+    required this.value,
+    required this.label,
+    required this.accent,
+    this.compact = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final on = Theme.of(context).colorScheme.onSurface;
+    return NeonCard(
+      accent: accent,
+      padding: const EdgeInsets.fromLTRB(24, 22, 22, 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: on.withOpacity(0.7))),
-          const SizedBox(height: 6),
-          Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: on)),
+          Text(
+            eyebrow,
+            style: GoogleFonts.manrope(
+              color: accent,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            value,
+            style: GoogleFonts.fraunces(
+              color: on,
+              fontSize: compact ? 20 : 36,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.6,
+              height: 1.05,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: GoogleFonts.manrope(
+              color: on.withOpacity(0.55),
+              fontSize: 13,
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _ThemeOption extends StatefulWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+  const _ThemeOption({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  State<_ThemeOption> createState() => _ThemeOptionState();
+}
+
+class _ThemeOptionState extends State<_ThemeOption> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final on = scheme.onSurface;
+    return Expanded(
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            decoration: BoxDecoration(
+              color: widget.selected
+                  ? scheme.primary.withOpacity(0.12)
+                  : (_hover ? on.withOpacity(0.04) : Colors.transparent),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: widget.selected
+                    ? scheme.primary.withOpacity(0.4)
+                    : on.withOpacity(0.08),
+                width: widget.selected ? 1.4 : 1,
+              ),
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  widget.icon,
+                  size: 22,
+                  color: widget.selected ? scheme.primary : on.withOpacity(0.7),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  widget.label,
+                  style: GoogleFonts.manrope(
+                    color: widget.selected ? scheme.primary : on,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

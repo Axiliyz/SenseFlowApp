@@ -46,12 +46,10 @@ int _peaks(List<FlSpot> data, {double threshold=15}) {
 }
 
 AiAnalysis analyzeSession(Session s) {
-  final st1 = Statistics.calculate(s.pulse1);
-  final st2 = Statistics.calculate(s.pulse2);
-  final stR = Statistics.calculate(s.resistance);
+  final st1 = Statistics.calculate(s.pulse1, pulse: true);
+  final st2 = Statistics.calculate(s.pulse2, pulse: true);
 
   final meanPulse = (st1.mean + st2.mean) / 2.0;
-  final rmssd     = (st1.rmssd + st2.rmssd) / 2.0;
   final sdnn      = (st1.sdnn  + st2.sdnn)  / 2.0;
 
   final trendPulse     = (_slope(s.pulse1) + _slope(s.pulse2)) / 2.0;
@@ -65,14 +63,15 @@ AiAnalysis analyzeSession(Session s) {
   bool highPulse = meanPulse >= 110;
   bool midPulse  = meanPulse >= 90 && meanPulse < 110;
   bool rising    = trendPulse > 0.05;           // линия пульса растёт
-  bool lowHRV    = rmssd < 20 || sdnn < 30;     // низкая вариабельность
+  // Пульс пишется усреднённым, а не по ударам, поэтому RMSSD по нему всегда низкий и в правило не идёт
+  bool lowHRV    = sdnn < 30;
   bool dropRes   = resistanceDrop > 8;          // падение сопротивления > 8%
   bool manyPeaks = peaksCount >= 3;
 
   if (highPulse) reasons.add('Высокий средний пульс (${meanPulse.toStringAsFixed(0)})');
   if (midPulse)  reasons.add('Повышенный средний пульс (${meanPulse.toStringAsFixed(0)})');
-  // if (rising)    reasons.add('Растущий тренд пульса');
-  // if (lowHRV)    reasons.add('Низкая вариабельность (RMSSD ${rmssd.toStringAsFixed(0)}, SDNN ${sdnn.toStringAsFixed(0)})');
+  if (rising)    reasons.add('Растущий тренд пульса');
+  if (lowHRV)    reasons.add('Низкая вариабельность (SDNN ${sdnn.toStringAsFixed(0)} мс)');
   if (dropRes)   reasons.add('Падение сопротивления ${resistanceDrop.toStringAsFixed(1)}%');
   if (manyPeaks) reasons.add('Много пиков/скачков ($peaksCount)');
 
