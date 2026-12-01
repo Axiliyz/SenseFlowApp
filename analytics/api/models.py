@@ -3,14 +3,15 @@ Pydantic models for API request/response validation
 Type-safe data models for PCS/ZCR calculations
 """
 
-from pydantic import BaseModel, Field, validator
-from typing import Dict, List, Optional, Union, Any
 from enum import Enum
-import numpy as np
+from typing import Any
+
+from pydantic import BaseModel, Field, validator
 
 
 class NormalizationMethod(str, Enum):
     """Available normalization methods"""
+
     ZSCORE = "zscore"
     MAD = "mad"
     QUANTILE = "quantile"
@@ -22,6 +23,7 @@ class NormalizationMethod(str, Enum):
 
 class ScoringCurve(str, Enum):
     """Available scoring curve types"""
+
     EXPONENTIAL = "exponential"
     LOGISTIC = "logistic"
     QUADRATIC = "quadratic"
@@ -31,6 +33,7 @@ class ScoringCurve(str, Enum):
 
 class OutlierPenaltyMode(str, Enum):
     """Outlier penalty calculation modes"""
+
     EXPONENTIAL = "exponential"
     LINEAR = "linear"
     QUADRATIC = "quadratic"
@@ -38,6 +41,7 @@ class OutlierPenaltyMode(str, Enum):
 
 class SmoothingMethod(str, Enum):
     """Time series smoothing methods"""
+
     EWMA = "ewma"
     SAVGOL = "savgol"
     MOVING_AVERAGE = "ma"
@@ -45,11 +49,12 @@ class SmoothingMethod(str, Enum):
 
 class ParameterTrainingData(BaseModel):
     """Training data for a single parameter"""
-    parameter_name: str = Field(..., description="Name of parameter")
-    values: List[float] = Field(..., description="Training observations (typically 1K)")
-    unit: Optional[str] = Field(None, description="Measurement unit (mm, %, etc.)")
 
-    @validator('values')
+    parameter_name: str = Field(..., description="Name of parameter")
+    values: list[float] = Field(..., description="Training observations (typically 1K)")
+    unit: str | None = Field(None, description="Measurement unit (mm, %, etc.)")
+
+    @validator("values")
     def validate_values(cls, v):
         if len(v) < 10:
             raise ValueError("Need at least 10 training samples")
@@ -58,8 +63,9 @@ class ParameterTrainingData(BaseModel):
 
 class PCSTrainingRequest(BaseModel):
     """Request to train PCS calculator"""
+
     parameter_name: str
-    training_data: List[float] = Field(..., min_items=10)
+    training_data: list[float] = Field(..., min_items=10)
     normalization_method: NormalizationMethod = NormalizationMethod.ZSCORE
     scoring_curve: ScoringCurve = ScoringCurve.EXPONENTIAL
     use_ctr: bool = Field(True, description="Use Central Target Range")
@@ -68,16 +74,18 @@ class PCSTrainingRequest(BaseModel):
 
 class MultivariatePCSTrainingRequest(BaseModel):
     """Request to train multivariate PCS calculator"""
+
     parameter_name: str
-    training_data: List[List[float]] = Field(..., description="(n_samples, n_features)")
+    training_data: list[list[float]] = Field(..., description="(n_samples, n_features)")
     scoring_curve: ScoringCurve = ScoringCurve.EXPONENTIAL
     use_robust_covariance: bool = True
 
 
 class ZCRTrainingRequest(BaseModel):
     """Request to train ZCR calculator"""
+
     zone_name: str
-    parameter_weights: Optional[Dict[str, float]] = None
+    parameter_weights: dict[str, float] | None = None
     outlier_penalty_mode: OutlierPenaltyMode = OutlierPenaltyMode.EXPONENTIAL
     outlier_threshold: float = Field(3.0, gt=0)
     min_acceptable_pcs: float = Field(50.0, ge=0, le=100)
@@ -85,50 +93,57 @@ class ZCRTrainingRequest(BaseModel):
 
 class PCSCalculationRequest(BaseModel):
     """Request to calculate PCS for new data"""
+
     model_id: str = Field(..., description="ID of trained PCS model")
-    values: Union[List[float], List[List[float]]] = Field(..., description="Values to score")
+    values: list[float] | list[list[float]] = Field(..., description="Values to score")
     return_details: bool = Field(False, description="Return detailed breakdown")
 
 
 class ZCRCalculationRequest(BaseModel):
     """Request to calculate ZCR"""
+
     model_id: str = Field(..., description="ID of trained ZCR model")
-    pcs_scores: Dict[str, Union[float, List[float]]] = Field(..., description="PCS scores per parameter")
+    pcs_scores: dict[str, float | list[float]] = Field(..., description="PCS scores per parameter")
     apply_outlier_penalty: bool = True
     return_details: bool = False
 
 
 class BatchPCSRequest(BaseModel):
     """Batch PCS calculation for multiple parameters"""
-    calculations: List[PCSCalculationRequest]
+
+    calculations: list[PCSCalculationRequest]
 
 
 class PCSResponse(BaseModel):
     """PCS calculation response"""
+
     model_id: str
     parameter_name: str
-    pcs_scores: Union[float, List[float]]
-    details: Optional[Dict[str, Any]] = None
+    pcs_scores: float | list[float]
+    details: dict[str, Any] | None = None
 
 
 class ZCRResponse(BaseModel):
     """ZCR calculation response"""
+
     model_id: str
     zone_name: str
-    zcr_score: Union[float, List[float]]
-    details: Optional[Dict[str, Any]] = None
+    zcr_score: float | list[float]
+    details: dict[str, Any] | None = None
 
 
 class ModelInfo(BaseModel):
     """Information about trained model"""
+
     model_id: str
     model_type: str  # "pcs" or "zcr"
     created_at: str
-    configuration: Dict[str, Any]
+    configuration: dict[str, Any]
 
 
 class TrainingResponse(BaseModel):
     """Response after training a model"""
+
     model_id: str
     status: str = "trained"
     model_info: ModelInfo
@@ -137,32 +152,37 @@ class TrainingResponse(BaseModel):
 
 class TimeSeriesRequest(BaseModel):
     """Request for time series analysis"""
-    timeseries: List[float] = Field(..., min_items=5)
-    smoothing_method: Optional[SmoothingMethod] = None
-    smoothing_params: Optional[Dict[str, Any]] = None
+
+    timeseries: list[float] = Field(..., min_items=5)
+    smoothing_method: SmoothingMethod | None = None
+    smoothing_params: dict[str, Any] | None = None
 
 
 class DSICalculationRequest(TimeSeriesRequest):
     """Request for DSI calculation"""
+
     window_size: int = Field(10, gt=2)
     return_components: bool = False
 
 
 class DSIResponse(BaseModel):
     """DSI calculation response"""
+
     dsi_value: float
     stability_score: float
-    components: Optional[Dict[str, Any]] = None
+    components: dict[str, Any] | None = None
 
 
 class TrajectoryAnalysisRequest(BaseModel):
     """Request for trajectory analysis"""
-    trajectory: List[List[float]] = Field(..., description="(n_points, n_dimensions)")
+
+    trajectory: list[list[float]] = Field(..., description="(n_points, n_dimensions)")
     smooth: bool = True
 
 
 class TrajectoryAnalysisResponse(BaseModel):
     """Trajectory analysis response"""
+
     path_length: float
     straightness: float
     smoothness_score: float
@@ -172,73 +192,82 @@ class TrajectoryAnalysisResponse(BaseModel):
 
 class AnomalyDetectionRequest(BaseModel):
     """Request for anomaly detection"""
-    data: List[Union[float, List[float]]] = Field(..., description="Data to check")
-    methods: List[str] = Field(["zscore", "isolation_forest"])
+
+    data: list[float | list[float]] = Field(..., description="Data to check")
+    methods: list[str] = Field(["zscore", "isolation_forest"])
     contamination: float = Field(0.1, gt=0, lt=0.5)
     ensemble_voting: bool = True
 
 
 class AnomalyDetectionResponse(BaseModel):
     """Anomaly detection response"""
-    anomaly_labels: List[int] = Field(..., description="-1 for anomaly, 1 for normal")
-    method_predictions: Dict[str, List[int]]
-    anomaly_scores: Dict[str, List[float]]
+
+    anomaly_labels: list[int] = Field(..., description="-1 for anomaly, 1 for normal")
+    method_predictions: dict[str, list[int]]
+    anomaly_scores: dict[str, list[float]]
     n_anomalies: int
 
 
 class SensorOutlierRequest(BaseModel):
     """Request for sensor outlier detection"""
-    timeseries: List[float]
+
+    timeseries: list[float]
     spike_threshold: float = Field(3.0, gt=0)
     drift_window: int = Field(10, gt=2)
-    clean_method: Optional[str] = Field(None, description="interpolate, median, or remove")
+    clean_method: str | None = Field(None, description="interpolate, median, or remove")
 
 
 class SensorOutlierResponse(BaseModel):
     """Sensor outlier detection response"""
-    spike_detected: List[bool]
+
+    spike_detected: list[bool]
     drift_detected: bool
-    cleaned_data: Optional[List[float]] = None
+    cleaned_data: list[float] | None = None
     n_spikes: int
 
 
 class BatchProcessingRequest(BaseModel):
     """Request for batch processing of multiple datasets"""
-    datasets: List[Dict[str, Any]]
-    processing_config: Dict[str, Any]
+
+    datasets: list[dict[str, Any]]
+    processing_config: dict[str, Any]
 
 
 class BatchProcessingResponse(BaseModel):
     """Batch processing response"""
-    results: List[Dict[str, Any]]
+
+    results: list[dict[str, Any]]
     processing_time: float
     success_count: int
     error_count: int
-    errors: Optional[List[Dict[str, str]]] = None
+    errors: list[dict[str, str]] | None = None
 
 
 class HealthCheckResponse(BaseModel):
     """Health check response"""
+
     status: str = "healthy"
     version: str = "1.0.0"
-    services: Dict[str, str] = {
+    services: dict[str, str] = {
         "pcs_engine": "operational",
         "zcr_engine": "operational",
         "anomaly_detection": "operational",
-        "timeseries_analysis": "operational"
+        "timeseries_analysis": "operational",
     }
 
 
 class ErrorResponse(BaseModel):
     """Standard error response"""
+
     error: str
     message: str
-    details: Optional[Dict[str, Any]] = None
+    details: dict[str, Any] | None = None
 
 
 class StatisticsRequest(BaseModel):
     """Request for statistical analysis"""
-    data: List[float]
+
+    data: list[float]
     compute_percentiles: bool = True
     compute_bootstrap_ci: bool = False
     bootstrap_iterations: int = Field(1000, gt=100, le=100000)
@@ -247,24 +276,27 @@ class StatisticsRequest(BaseModel):
 
 class StatisticsResponse(BaseModel):
     """Statistical analysis response"""
+
     mean: float
     median: float
     std: float
     variance: float
     min: float
     max: float
-    percentiles: Optional[Dict[str, float]] = None
-    bootstrap_ci: Optional[Dict[str, float]] = None
+    percentiles: dict[str, float] | None = None
+    bootstrap_ci: dict[str, float] | None = None
 
 
 class ModelListResponse(BaseModel):
     """List of available models"""
-    models: List[ModelInfo]
+
+    models: list[ModelInfo]
     total_count: int
 
 
 class ModelDeleteResponse(BaseModel):
     """Model deletion response"""
+
     model_id: str
     status: str = "deleted"
     message: str
@@ -272,25 +304,29 @@ class ModelDeleteResponse(BaseModel):
 
 class StreamingDataPoint(BaseModel):
     """Single data point for streaming"""
+
     timestamp: float
     parameter_name: str
-    value: Union[float, List[float]]
+    value: float | list[float]
 
 
 class StreamingPCSRequest(BaseModel):
     """Streaming PCS calculation request"""
+
     model_id: str
-    data_points: List[StreamingDataPoint]
+    data_points: list[StreamingDataPoint]
 
 
 class StreamingPCSResponse(BaseModel):
     """Streaming PCS calculation response"""
-    results: List[Dict[str, Any]]
+
+    results: list[dict[str, Any]]
     processing_latency_ms: float
 
 
 class ExportFormat(str, Enum):
     """Available export formats"""
+
     JSON = "json"
     CSV = "csv"
     PARQUET = "parquet"
@@ -299,6 +335,7 @@ class ExportFormat(str, Enum):
 
 class ExportRequest(BaseModel):
     """Request to export calculation results"""
+
     model_id: str
     format: ExportFormat = ExportFormat.JSON
     include_metadata: bool = True
@@ -306,7 +343,8 @@ class ExportRequest(BaseModel):
 
 class ExportResponse(BaseModel):
     """Export response"""
+
     download_url: str
     format: ExportFormat
     file_size_bytes: int
-    expires_at: Optional[str] = None
+    expires_at: str | None = None

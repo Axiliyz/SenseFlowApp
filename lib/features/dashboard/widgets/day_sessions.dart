@@ -31,7 +31,7 @@ class DaySessions extends StatelessWidget {
                 Text(
                   'Выбранный день',
                   style: GoogleFonts.manrope(
-                    color: on.withOpacity(0.7),
+                    color: on.withValues(alpha: 0.7),
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0,
@@ -41,7 +41,7 @@ class DaySessions extends StatelessWidget {
                 Text(
                   '${sessionsForDay.length}',
                   style: GoogleFonts.manrope(
-                    color: on.withOpacity(0.5),
+                    color: on.withValues(alpha: 0.5),
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -55,7 +55,7 @@ class DaySessions extends StatelessWidget {
               child: Text(
                 'Нет измерений в этот день',
                 style: GoogleFonts.manrope(
-                  color: on.withOpacity(0.5),
+                  color: on.withValues(alpha: 0.5),
                   fontSize: 13,
                   fontStyle: FontStyle.italic,
                 ),
@@ -121,9 +121,12 @@ class _DayRowState extends State<_DayRow> {
           margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: widget.isActive
-                ? scheme.primary.withOpacity(0.12)
-                : (_hover ? on.withOpacity(0.04) : Colors.transparent),
+            color:
+                widget.isActive
+                    ? scheme.primary.withValues(alpha: 0.12)
+                    : (_hover
+                        ? on.withValues(alpha: 0.04)
+                        : Colors.transparent),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
@@ -133,7 +136,10 @@ class _DayRowState extends State<_DayRow> {
                 height: 8,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: widget.isActive ? scheme.primary : on.withOpacity(0.2),
+                  color:
+                      widget.isActive
+                          ? scheme.primary
+                          : on.withValues(alpha: 0.2),
                 ),
               ),
               const SizedBox(width: 14),
@@ -150,7 +156,7 @@ class _DayRowState extends State<_DayRow> {
               Text(
                 ':$ss',
                 style: GoogleFonts.manrope(
-                  color: on.withOpacity(0.45),
+                  color: on.withValues(alpha: 0.45),
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -158,9 +164,14 @@ class _DayRowState extends State<_DayRow> {
               ),
               const Spacer(),
               Icon(
-                widget.isActive ? Icons.arrow_forward_rounded : Icons.chevron_right_rounded,
+                widget.isActive
+                    ? Icons.arrow_forward_rounded
+                    : Icons.chevron_right_rounded,
                 size: widget.isActive ? 16 : 18,
-                color: widget.isActive ? scheme.primary : on.withOpacity(0.3),
+                color:
+                    widget.isActive
+                        ? scheme.primary
+                        : on.withValues(alpha: 0.3),
               ),
             ],
           ),

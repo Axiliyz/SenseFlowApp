@@ -36,11 +36,11 @@ double _pctChange(List<FlSpot> data) {
   return ((last - first) / first) * 100.0;
 }
 
-int _peaks(List<FlSpot> data, {double threshold=15}) {
+int _peaks(List<FlSpot> data, {double threshold = 15}) {
   // грубый детектор «скачков»: считаем локальные приращения > threshold
   int count = 0;
-  for (int i=1; i<data.length; i++) {
-    if ((data[i].y - data[i-1].y).abs() >= threshold) count++;
+  for (int i = 1; i < data.length; i++) {
+    if ((data[i].y - data[i - 1].y).abs() >= threshold) count++;
   }
   return count;
 }
@@ -50,36 +50,45 @@ AiAnalysis analyzeSession(Session s) {
   final st2 = Statistics.calculate(s.pulse2, pulse: true);
 
   final meanPulse = (st1.mean + st2.mean) / 2.0;
-  final sdnn      = (st1.sdnn  + st2.sdnn)  / 2.0;
+  final sdnn = (st1.sdnn + st2.sdnn) / 2.0;
 
-  final trendPulse     = (_slope(s.pulse1) + _slope(s.pulse2)) / 2.0;
-  final resistanceDrop = -_pctChange(s.resistance); // позитивное число = падение
-  final peaksCount     = (_peaks(s.pulse1) + _peaks(s.pulse2)) ~/ 2;
+  final trendPulse = (_slope(s.pulse1) + _slope(s.pulse2)) / 2.0;
+  final resistanceDrop =
+      -_pctChange(s.resistance); // позитивное число = падение
+  final peaksCount = (_peaks(s.pulse1) + _peaks(s.pulse2)) ~/ 2;
 
   final reasons = <String>[];
-  final tips    = <String>[];
+  final tips = <String>[];
 
   // эвристики
   bool highPulse = meanPulse >= 110;
-  bool midPulse  = meanPulse >= 90 && meanPulse < 110;
-  bool rising    = trendPulse > 0.05;           // линия пульса растёт
+  bool midPulse = meanPulse >= 90 && meanPulse < 110;
+  bool rising = trendPulse > 0.05; // линия пульса растёт
   // Пульс пишется усреднённым, а не по ударам, поэтому RMSSD по нему всегда низкий и в правило не идёт
-  bool lowHRV    = sdnn < 30;
-  bool dropRes   = resistanceDrop > 8;          // падение сопротивления > 8%
+  bool lowHRV = sdnn < 30;
+  bool dropRes = resistanceDrop > 8; // падение сопротивления > 8%
   bool manyPeaks = peaksCount >= 3;
 
-  if (highPulse) reasons.add('Высокий средний пульс (${meanPulse.toStringAsFixed(0)})');
-  if (midPulse)  reasons.add('Повышенный средний пульс (${meanPulse.toStringAsFixed(0)})');
-  if (rising)    reasons.add('Растущий тренд пульса');
-  if (lowHRV)    reasons.add('Низкая вариабельность (SDNN ${sdnn.toStringAsFixed(0)} мс)');
-  if (dropRes)   reasons.add('Падение сопротивления ${resistanceDrop.toStringAsFixed(1)}%');
+  if (highPulse) {
+    reasons.add('Высокий средний пульс (${meanPulse.toStringAsFixed(0)})');
+  }
+  if (midPulse) {
+    reasons.add('Повышенный средний пульс (${meanPulse.toStringAsFixed(0)})');
+  }
+  if (rising) reasons.add('Растущий тренд пульса');
+  if (lowHRV) {
+    reasons.add('Низкая вариабельность (SDNN ${sdnn.toStringAsFixed(0)} мс)');
+  }
+  if (dropRes) {
+    reasons.add('Падение сопротивления ${resistanceDrop.toStringAsFixed(1)}%');
+  }
   if (manyPeaks) reasons.add('Много пиков/скачков ($peaksCount)');
 
   // рекомендации
   if (highPulse || rising) tips.add('Снизить темп, сделать паузу 3–5 мин');
-  if (lowHRV)             tips.add('Дыхательные упражнения 2–3 мин');
-  if (dropRes)            tips.add('Пить воду, отдохнуть, проверить стресс‑факторы');
-  if (manyPeaks)          tips.add('Проверить датчик/контакт, зафиксировать руку');
+  if (lowHRV) tips.add('Дыхательные упражнения 2–3 мин');
+  if (dropRes) tips.add('Пить воду, отдохнуть, проверить стресс‑факторы');
+  if (manyPeaks) tips.add('Проверить датчик/контакт, зафиксировать руку');
 
   // уровень
   AiLevel level = AiLevel.ok;
@@ -111,17 +120,23 @@ AiAnalysis analyzeSession(Session s) {
 // Цвет/иконка для уровня
 IconData aiIcon(AiLevel l) {
   switch (l) {
-    case AiLevel.ok:    return Icons.check_circle;
-    case AiLevel.warn:  return Icons.error_outline;
-    case AiLevel.danger:return Icons.warning_amber_rounded;
+    case AiLevel.ok:
+      return Icons.check_circle;
+    case AiLevel.warn:
+      return Icons.error_outline;
+    case AiLevel.danger:
+      return Icons.warning_amber_rounded;
   }
 }
 
 Color aiColor(BuildContext context, AiLevel l) {
   final dark = Theme.of(context).brightness == Brightness.dark;
   switch (l) {
-    case AiLevel.ok:     return dark ? const Color(0xFF25D366) : const Color(0xFF2BAC5A);
-    case AiLevel.warn:   return dark ? const Color(0xFFFFC107) : const Color(0xFFB8860B);
-    case AiLevel.danger: return dark ? const Color(0xFFFF6B6B) : const Color(0xFFD64545);
+    case AiLevel.ok:
+      return dark ? const Color(0xFF25D366) : const Color(0xFF2BAC5A);
+    case AiLevel.warn:
+      return dark ? const Color(0xFFFFC107) : const Color(0xFFB8860B);
+    case AiLevel.danger:
+      return dark ? const Color(0xFFFF6B6B) : const Color(0xFFD64545);
   }
 }

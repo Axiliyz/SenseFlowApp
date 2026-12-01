@@ -40,9 +40,9 @@ class CalendarPanel extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           todayDecoration: BoxDecoration(
-            color: scheme.primary.withOpacity(0.18),
+            color: scheme.primary.withValues(alpha: 0.18),
             shape: BoxShape.circle,
-            border: Border.all(color: scheme.primary.withOpacity(0.5)),
+            border: Border.all(color: scheme.primary.withValues(alpha: 0.5)),
           ),
           defaultTextStyle: GoogleFonts.manrope(
             color: on,
@@ -50,11 +50,11 @@ class CalendarPanel extends StatelessWidget {
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
           weekendTextStyle: GoogleFonts.manrope(
-            color: on.withOpacity(0.55),
+            color: on.withValues(alpha: 0.55),
             fontWeight: FontWeight.w500,
           ),
           outsideTextStyle: GoogleFonts.manrope(
-            color: on.withOpacity(0.25),
+            color: on.withValues(alpha: 0.25),
             fontWeight: FontWeight.w500,
           ),
           selectedTextStyle: GoogleFonts.manrope(
@@ -73,21 +73,23 @@ class CalendarPanel extends StatelessWidget {
         ),
         daysOfWeekStyle: DaysOfWeekStyle(
           weekdayStyle: GoogleFonts.manrope(
-            color: on.withOpacity(0.5),
+            color: on.withValues(alpha: 0.5),
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.6,
           ),
           weekendStyle: GoogleFonts.manrope(
-            color: on.withOpacity(0.4),
+            color: on.withValues(alpha: 0.4),
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.6,
           ),
         ),
         headerStyle: HeaderStyle(
-          titleTextFormatter: (date, locale) =>
-              toBeginningOfSentenceCase(DateFormat('LLLL yyyy', locale).format(date)),
+          titleTextFormatter:
+              (date, locale) => toBeginningOfSentenceCase(
+                DateFormat('LLLL yyyy', locale).format(date),
+              ),
           titleTextStyle: GoogleFonts.fraunces(
             color: on,
             fontSize: 16,
@@ -96,9 +98,20 @@ class CalendarPanel extends StatelessWidget {
           ),
           formatButtonVisible: false,
           titleCentered: true,
-          headerPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-          leftChevronIcon: Icon(Icons.chevron_left, color: on.withOpacity(0.7), size: 20),
-          rightChevronIcon: Icon(Icons.chevron_right, color: on.withOpacity(0.7), size: 20),
+          headerPadding: const EdgeInsets.symmetric(
+            vertical: 10,
+            horizontal: 4,
+          ),
+          leftChevronIcon: Icon(
+            Icons.chevron_left,
+            color: on.withValues(alpha: 0.7),
+            size: 20,
+          ),
+          rightChevronIcon: Icon(
+            Icons.chevron_right,
+            color: on.withValues(alpha: 0.7),
+            size: 20,
+          ),
           leftChevronMargin: EdgeInsets.zero,
           rightChevronMargin: EdgeInsets.zero,
         ),

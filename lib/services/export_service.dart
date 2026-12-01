@@ -1,5 +1,4 @@
 // GENERATED: Export service for CSV and XLSX
-import 'dart:typed_data';
 import 'package:csv/csv.dart';
 import 'package:excel/excel.dart';
 import 'package:file_saver/file_saver.dart';
@@ -55,7 +54,9 @@ class ExportService {
 
     final headerStyle = CellStyle(bold: true);
     for (var c = 0; c < headers.length; c++) {
-      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 0));
+      final cell = sheet.cell(
+        CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 0),
+      );
       cell.cellStyle = headerStyle;
       _autosizeColumn(sheet, c, [headers, ...rows]);
     }
@@ -92,7 +93,8 @@ class ExportService {
   void _autosizeColumn(Sheet sheet, int colIndex, List<List<dynamic>> table) {
     int maxLen = 0;
     for (var r = 0; r < table.length; r++) {
-      final val = (table[r].length > colIndex ? table[r][colIndex] : '').toString();
+      final val =
+          (table[r].length > colIndex ? table[r][colIndex] : '').toString();
       if (val.length > maxLen) maxLen = val.length;
     }
     final width = (maxLen * 1.2 + 2).clamp(10, 80).toDouble();

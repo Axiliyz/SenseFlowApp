@@ -9,18 +9,19 @@ final themeNotifier = ValueNotifier<ThemeMode>(ThemeMode.dark);
 Future<void> main() async {
   await initializeDateFormatting('ru_RU');
   runApp(
-  ValueListenableBuilder<ThemeMode>(
-    valueListenable: themeNotifier,
-    builder: (context, mode, __) => MaterialApp(
-      debugShowCheckedModeBanner: false,
-      locale: const Locale('ru'),
-      supportedLocales: const [Locale('ru')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      themeMode: mode,
-      theme: neonLightTheme(context),
-      darkTheme: neonDarkTheme(context),
-      home: DashboardPage(themeNotifier: themeNotifier),
+    ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeNotifier,
+      builder:
+          (context, mode, __) => MaterialApp(
+            debugShowCheckedModeBanner: false,
+            locale: const Locale('ru'),
+            supportedLocales: const [Locale('ru')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            themeMode: mode,
+            theme: neonLightTheme(context),
+            darkTheme: neonDarkTheme(context),
+            home: DashboardPage(themeNotifier: themeNotifier),
+          ),
     ),
-  ),
-);
+  );
 }

@@ -11,11 +11,12 @@ void main() {
   });
 
   test('basic statistics of a known series', () {
-    final data = [1.0, 2.0, 3.0, 4.0, 5.0]
-        .asMap()
-        .entries
-        .map((e) => FlSpot(e.key.toDouble(), e.value))
-        .toList();
+    final data =
+        [1.0, 2.0, 3.0, 4.0, 5.0]
+            .asMap()
+            .entries
+            .map((e) => FlSpot(e.key.toDouble(), e.value))
+            .toList();
     final s = Statistics.calculate(data);
     expect(s.mean, 3);
     expect(s.median, 3);

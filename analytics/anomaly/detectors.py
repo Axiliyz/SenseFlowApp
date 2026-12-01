@@ -4,11 +4,11 @@ Detects sensor outliers, phase errors, signal inconsistencies
 """
 
 import numpy as np
-from typing import Dict, List, Optional, Tuple, Union
 from scipy import stats
 from sklearn.ensemble import IsolationForest
-from sklearn.svm import OneClassSVM
 from sklearn.neighbors import LocalOutlierFactor
+from sklearn.svm import OneClassSVM
+
 from ..statistics.advanced_stats import MahalanobisAnalyzer
 
 
@@ -18,23 +18,19 @@ class AnomalyDetector:
     Combines statistical and ML-based approaches
     """
 
-    def __init__(
-        self,
-        methods: Optional[List[str]] = None,
-        contamination: float = 0.1
-    ):
+    def __init__(self, methods: list[str] | None = None, contamination: float = 0.1):
         """
         Args:
             methods: List of detection methods to use
                      Options: 'zscore', 'iqr', 'isolation_forest', 'lof', 'mahalanobis'
             contamination: Expected proportion of outliers
         """
-        self.methods = methods or ['zscore', 'isolation_forest']
+        self.methods = methods or ["zscore", "isolation_forest"]
         self.contamination = contamination
         self.detectors = {}
         self.fitted = False
 
-    def fit(self, X: np.ndarray) -> 'AnomalyDetector':
+    def fit(self, X: np.ndarray) -> "AnomalyDetector":
         """
         Fit anomaly detection models
 
@@ -48,63 +44,41 @@ class AnomalyDetector:
             X = X.reshape(-1, 1)
 
         for method in self.methods:
-            if method == 'isolation_forest':
-                detector = IsolationForest(
-                    contamination=self.contamination,
-                    random_state=42,
-                    n_estimators=100
-                )
+            if method == "isolation_forest":
+                detector = IsolationForest(contamination=self.contamination, random_state=42, n_estimators=100)
                 detector.fit(X)
                 self.detectors[method] = detector
 
-            elif method == 'lof':
+            elif method == "lof":
                 # LOF is a transductive method, store training data
-                detector = LocalOutlierFactor(
-                    contamination=self.contamination,
-                    novelty=True
-                )
+                detector = LocalOutlierFactor(contamination=self.contamination, novelty=True)
                 detector.fit(X)
                 self.detectors[method] = detector
 
-            elif method == 'ocsvm':
-                detector = OneClassSVM(
-                    nu=self.contamination,
-                    kernel='rbf',
-                    gamma='auto'
-                )
+            elif method == "ocsvm":
+                detector = OneClassSVM(nu=self.contamination, kernel="rbf", gamma="auto")
                 detector.fit(X)
                 self.detectors[method] = detector
 
-            elif method == 'mahalanobis':
+            elif method == "mahalanobis":
                 detector = MahalanobisAnalyzer(robust=True)
                 detector.fit(X)
                 self.detectors[method] = detector
 
-            elif method in ['zscore', 'iqr']:
+            elif method in ["zscore", "iqr"]:
                 # Statistical methods don't need fitting, store statistics
-                if method == 'zscore':
-                    self.detectors[method] = {
-                        'mean': np.mean(X, axis=0),
-                        'std': np.std(X, axis=0)
-                    }
-                elif method == 'iqr':
+                if method == "zscore":
+                    self.detectors[method] = {"mean": np.mean(X, axis=0), "std": np.std(X, axis=0)}
+                elif method == "iqr":
                     q1 = np.percentile(X, 25, axis=0)
                     q3 = np.percentile(X, 75, axis=0)
                     iqr = q3 - q1
-                    self.detectors[method] = {
-                        'q1': q1,
-                        'q3': q3,
-                        'iqr': iqr
-                    }
+                    self.detectors[method] = {"q1": q1, "q3": q3, "iqr": iqr}
 
         self.fitted = True
         return self
 
-    def predict(
-        self,
-        X: np.ndarray,
-        ensemble_voting: bool = True
-    ) -> Tuple[np.ndarray, Dict[str, np.ndarray]]:
+    def predict(self, X: np.ndarray, ensemble_voting: bool = True) -> tuple[np.ndarray, dict[str, np.ndarray]]:
         """
         Detect anomalies in new data
 
@@ -126,19 +100,19 @@ class AnomalyDetector:
         predictions = {}
 
         for method, detector in self.detectors.items():
-            if method == 'zscore':
-                z_scores = np.abs((X - detector['mean']) / (detector['std'] + 1e-10))
+            if method == "zscore":
+                z_scores = np.abs((X - detector["mean"]) / (detector["std"] + 1e-10))
                 # Anomaly if any feature has |z| > 3
                 predictions[method] = np.where(np.any(z_scores > 3, axis=1), -1, 1)
 
-            elif method == 'iqr':
-                lower_bound = detector['q1'] - 1.5 * detector['iqr']
-                upper_bound = detector['q3'] + 1.5 * detector['iqr']
+            elif method == "iqr":
+                lower_bound = detector["q1"] - 1.5 * detector["iqr"]
+                upper_bound = detector["q3"] + 1.5 * detector["iqr"]
                 # Anomaly if any feature outside bounds
                 outliers = np.any((X < lower_bound) | (X > upper_bound), axis=1)
                 predictions[method] = np.where(outliers, -1, 1)
 
-            elif method == 'mahalanobis':
+            elif method == "mahalanobis":
                 distances = detector.mahalanobis_distance(X)
                 threshold = stats.chi2.ppf(0.975, X.shape[1])
                 predictions[method] = np.where(distances**2 > threshold, -1, 1)
@@ -157,7 +131,7 @@ class AnomalyDetector:
 
         return ensemble_pred, predictions
 
-    def anomaly_scores(self, X: np.ndarray) -> Dict[str, np.ndarray]:
+    def anomaly_scores(self, X: np.ndarray) -> dict[str, np.ndarray]:
         """
         Get anomaly scores (higher = more anomalous)
 
@@ -176,12 +150,12 @@ class AnomalyDetector:
         scores = {}
 
         for method, detector in self.detectors.items():
-            if method == 'zscore':
-                z_scores = np.abs((X - detector['mean']) / (detector['std'] + 1e-10))
+            if method == "zscore":
+                z_scores = np.abs((X - detector["mean"]) / (detector["std"] + 1e-10))
                 scores[method] = np.max(z_scores, axis=1)  # Max z-score across features
 
-            elif method == 'iqr':
-                q1, q3, iqr = detector['q1'], detector['q3'], detector['iqr']
+            elif method == "iqr":
+                q1, q3, iqr = detector["q1"], detector["q3"], detector["iqr"]
                 lower_bound = q1 - 1.5 * iqr
                 upper_bound = q3 + 1.5 * iqr
 
@@ -190,14 +164,14 @@ class AnomalyDetector:
                 upper_dist = np.maximum(0, X - upper_bound)
                 scores[method] = np.max(lower_dist + upper_dist, axis=1)
 
-            elif method == 'mahalanobis':
+            elif method == "mahalanobis":
                 scores[method] = detector.mahalanobis_distance(X)
 
-            elif method == 'isolation_forest':
+            elif method == "isolation_forest":
                 # Invert scores (IF returns negative for anomalies)
                 scores[method] = -detector.score_samples(X)
 
-            elif method in ['lof', 'ocsvm']:
+            elif method in ["lof", "ocsvm"]:
                 # Decision function (negative for anomalies)
                 scores[method] = -detector.decision_function(X)
 
@@ -210,11 +184,7 @@ class SensorOutlierDetector:
     Handles single-point spikes and drift
     """
 
-    def __init__(
-        self,
-        spike_threshold: float = 3.0,
-        drift_window: int = 10
-    ):
+    def __init__(self, spike_threshold: float = 3.0, drift_window: int = 10):
         """
         Args:
             spike_threshold: Z-score threshold for spike detection
@@ -224,10 +194,8 @@ class SensorOutlierDetector:
         self.drift_window = drift_window
 
     def detect_spikes(
-        self,
-        timeseries: np.ndarray,
-        return_mask: bool = True
-    ) -> Union[np.ndarray, Tuple[np.ndarray, np.ndarray]]:
+        self, timeseries: np.ndarray, return_mask: bool = True
+    ) -> np.ndarray | tuple[np.ndarray, np.ndarray]:
         """
         Detect single-point spikes in sensor data
 
@@ -250,11 +218,7 @@ class SensorOutlierDetector:
         else:
             return np.where(spike_mask)[0]
 
-    def detect_drift(
-        self,
-        timeseries: np.ndarray,
-        threshold: float = 2.0
-    ) -> bool:
+    def detect_drift(self, timeseries: np.ndarray, threshold: float = 2.0) -> bool:
         """
         Detect gradual drift in sensor readings
 
@@ -270,8 +234,8 @@ class SensorOutlierDetector:
             return False
 
         # Compare first and last windows
-        first_window = timeseries[:self.drift_window]
-        last_window = timeseries[-self.drift_window:]
+        first_window = timeseries[: self.drift_window]
+        last_window = timeseries[-self.drift_window :]
 
         # Welch's t-test
         t_stat, p_value = stats.ttest_ind(first_window, last_window, equal_var=False)
@@ -279,11 +243,7 @@ class SensorOutlierDetector:
         # Significant difference indicates drift
         return p_value < 0.01
 
-    def clean_sensor_data(
-        self,
-        timeseries: np.ndarray,
-        method: str = 'interpolate'
-    ) -> np.ndarray:
+    def clean_sensor_data(self, timeseries: np.ndarray, method: str = "interpolate") -> np.ndarray:
         """
         Remove/replace detected outliers
 
@@ -297,19 +257,15 @@ class SensorOutlierDetector:
         spike_mask = self.detect_spikes(timeseries)
         cleaned = timeseries.copy()
 
-        if method == 'interpolate':
+        if method == "interpolate":
             # Linear interpolation over spikes
             spike_indices = np.where(spike_mask)[0]
             good_indices = np.where(~spike_mask)[0]
 
             if len(spike_indices) > 0 and len(good_indices) > 1:
-                cleaned[spike_indices] = np.interp(
-                    spike_indices,
-                    good_indices,
-                    timeseries[good_indices]
-                )
+                cleaned[spike_indices] = np.interp(spike_indices, good_indices, timeseries[good_indices])
 
-        elif method == 'median':
+        elif method == "median":
             # Replace with rolling median
             window = 5
             for idx in np.where(spike_mask)[0]:
@@ -318,7 +274,7 @@ class SensorOutlierDetector:
                 window_data = timeseries[start:end]
                 cleaned[idx] = np.median(window_data[~spike_mask[start:end]])
 
-        elif method == 'remove':
+        elif method == "remove":
             # Return only non-spike data
             cleaned = timeseries[~spike_mask]
 
@@ -330,7 +286,7 @@ class PhaseErrorDetector:
     Detects phase inconsistencies in multi-channel signals
     """
 
-    def __init__(self, expected_phase_diff: Optional[float] = None):
+    def __init__(self, expected_phase_diff: float | None = None):
         """
         Args:
             expected_phase_diff: Expected phase difference (radians)
@@ -338,11 +294,8 @@ class PhaseErrorDetector:
         self.expected_phase_diff = expected_phase_diff
 
     def detect_phase_errors(
-        self,
-        signal1: np.ndarray,
-        signal2: np.ndarray,
-        threshold: float = np.pi / 4
-    ) -> Tuple[bool, float]:
+        self, signal1: np.ndarray, signal2: np.ndarray, threshold: float = np.pi / 4
+    ) -> tuple[bool, float]:
         """
         Detect phase errors between two signals
 
@@ -355,7 +308,7 @@ class PhaseErrorDetector:
             (has_error, phase_difference)
         """
         # Cross-correlation to find phase shift
-        correlation = np.correlate(signal1, signal2, mode='full')
+        correlation = np.correlate(signal1, signal2, mode="full")
         lag = np.argmax(correlation) - (len(signal1) - 1)
 
         # Convert lag to phase (assuming periodic signals)
@@ -369,11 +322,7 @@ class PhaseErrorDetector:
 
         return has_error, phase_diff
 
-    def check_signal_coherence(
-        self,
-        signals: List[np.ndarray],
-        coherence_threshold: float = 0.7
-    ) -> Tuple[bool, float]:
+    def check_signal_coherence(self, signals: list[np.ndarray], coherence_threshold: float = 0.7) -> tuple[bool, float]:
         """
         Check coherence across multiple signals
 
@@ -414,9 +363,8 @@ class SignalInconsistencyDetector:
 
     @staticmethod
     def detect_impossible_values(
-        measurements: Dict[str, np.ndarray],
-        physical_constraints: Dict[str, Tuple[float, float]]
-    ) -> Dict[str, np.ndarray]:
+        measurements: dict[str, np.ndarray], physical_constraints: dict[str, tuple[float, float]]
+    ) -> dict[str, np.ndarray]:
         """
         Detect physically impossible values
 
@@ -437,11 +385,7 @@ class SignalInconsistencyDetector:
         return violations
 
     @staticmethod
-    def detect_rate_violations(
-        timeseries: np.ndarray,
-        max_rate_of_change: float,
-        dt: float = 1.0
-    ) -> np.ndarray:
+    def detect_rate_violations(timeseries: np.ndarray, max_rate_of_change: float, dt: float = 1.0) -> np.ndarray:
         """
         Detect unrealistic rate of change
 
@@ -464,10 +408,7 @@ class SignalInconsistencyDetector:
 
     @staticmethod
     def detect_correlation_violations(
-        signal1: np.ndarray,
-        signal2: np.ndarray,
-        expected_correlation: float,
-        tolerance: float = 0.2
+        signal1: np.ndarray, signal2: np.ndarray, expected_correlation: float, tolerance: float = 0.2
     ) -> bool:
         """
         Check if correlation matches expected relationship

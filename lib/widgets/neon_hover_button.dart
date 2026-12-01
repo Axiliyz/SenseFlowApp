@@ -18,7 +18,7 @@ class _NeonHoverButtonState extends State<NeonHoverButton> {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final base = scheme.surfaceContainerHighest;
-    final hover = scheme.primary.withOpacity(isDark ? 0.18 : 0.12);
+    final hover = scheme.primary.withValues(alpha: isDark ? 0.18 : 0.12);
     final on = scheme.onSurface;
 
     return MouseRegion(
@@ -34,24 +34,32 @@ class _NeonHoverButtonState extends State<NeonHoverButton> {
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          transform: Matrix4.translationValues(0, _pressed ? 1 : (_hover ? -1 : 0), 0),
+          transform: Matrix4.translationValues(
+            0,
+            _pressed ? 1 : (_hover ? -1 : 0),
+            0,
+          ),
           decoration: BoxDecoration(
             color: _hover ? hover : base,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: _hover
-                  ? scheme.primary.withOpacity(0.45)
-                  : on.withOpacity(0.08),
+              color:
+                  _hover
+                      ? scheme.primary.withValues(alpha: 0.45)
+                      : on.withValues(alpha: 0.08),
             ),
-            boxShadow: _hover
-                ? [
-                    BoxShadow(
-                      color: scheme.primary.withOpacity(isDark ? 0.18 : 0.12),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : const [],
+            boxShadow:
+                _hover
+                    ? [
+                      BoxShadow(
+                        color: scheme.primary.withValues(
+                          alpha: isDark ? 0.18 : 0.12,
+                        ),
+                        blurRadius: 16,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                    : const [],
           ),
           child: DefaultTextStyle.merge(
             style: TextStyle(

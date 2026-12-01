@@ -51,11 +51,15 @@ class _DashboardPageState extends State<DashboardPage> {
     setState(() {
       selectedDay = day;
       focusedDay = day;
-      sessionsForSelectedDay = sessions.where((s) =>
-        s.date.year == day.year &&
-        s.date.month == day.month &&
-        s.date.day == day.day
-      ).toList();
+      sessionsForSelectedDay =
+          sessions
+              .where(
+                (s) =>
+                    s.date.year == day.year &&
+                    s.date.month == day.month &&
+                    s.date.day == day.day,
+              )
+              .toList();
     });
   }
 
@@ -76,24 +80,34 @@ class _DashboardPageState extends State<DashboardPage> {
                       Expanded(
                         flex: 2,
                         child: SingleChildScrollView(
-                          padding: EdgeInsets.fromLTRB(28, 8, isWide ? 16 : 28, 28),
+                          padding: EdgeInsets.fromLTRB(
+                            28,
+                            8,
+                            isWide ? 16 : 28,
+                            28,
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               _PageHeading(
                                 eyebrow: 'Сводка',
-                                title: current != null
-                                    ? _formatSessionTitle(current!)
-                                    : 'Сессии не загружены',
-                                subtitle: current != null
-                                    ? 'Подробный анализ выбранной сессии'
-                                    : 'Загрузите данные, чтобы увидеть аналитику',
+                                title:
+                                    current != null
+                                        ? _formatSessionTitle(current!)
+                                        : 'Сессии не загружены',
+                                subtitle:
+                                    current != null
+                                        ? 'Подробный анализ выбранной сессии'
+                                        : 'Загрузите данные, чтобы увидеть аналитику',
                               ),
                               const SizedBox(height: 16),
                               if (current != null) ...[
                                 AiSummaryCard(session: current),
                                 const SizedBox(height: 16),
-                                SessionGraphs(session: current!, colors: chartColors),
+                                SessionGraphs(
+                                  session: current!,
+                                  colors: chartColors,
+                                ),
                                 const SizedBox(height: 16),
                                 NotesBlock(
                                   session: current,
@@ -107,18 +121,23 @@ class _DashboardPageState extends State<DashboardPage> {
                                         resistance: current!.resistance,
                                         dPulse1: current!.dPulse1,
                                         dPulse2: current!.dPulse2,
-                                        durationInSeconds: current!.durationInSeconds,
+                                        durationInSeconds:
+                                            current!.durationInSeconds,
                                         notes: notes,
                                       );
-                                      final idx = sessions.indexWhere((s) => s.name == current!.name);
+                                      final idx = sessions.indexWhere(
+                                        (s) => s.name == current!.name,
+                                      );
                                       if (idx != -1) {
                                         sessions[idx] = current!;
                                         if (sessionsForSelectedDay.isNotEmpty) {
-                                          final dayIdx = sessionsForSelectedDay.indexWhere(
-                                            (s) => s.name == current!.name,
-                                          );
+                                          final dayIdx = sessionsForSelectedDay
+                                              .indexWhere(
+                                                (s) => s.name == current!.name,
+                                              );
                                           if (dayIdx != -1) {
-                                            sessionsForSelectedDay[dayIdx] = current!;
+                                            sessionsForSelectedDay[dayIdx] =
+                                                current!;
                                           }
                                         }
                                       }
@@ -150,17 +169,23 @@ class _DashboardPageState extends State<DashboardPage> {
                               ),
                               const SizedBox(height: 12),
                               Expanded(
-                                child: sessionsForSelectedDay.isEmpty
-                                    ? RecentSessions(
-                                        sessions: sessions,
-                                        currentSessionName: current?.name,
-                                        onTap: (s) => setState(() => current = s),
-                                      )
-                                    : DaySessions(
-                                        sessionsForDay: sessionsForSelectedDay,
-                                        currentSessionName: current?.name,
-                                        onTap: (s) => setState(() => current = s),
-                                      ),
+                                child:
+                                    sessionsForSelectedDay.isEmpty
+                                        ? RecentSessions(
+                                          sessions: sessions,
+                                          currentSessionName: current?.name,
+                                          onTap:
+                                              (s) =>
+                                                  setState(() => current = s),
+                                        )
+                                        : DaySessions(
+                                          sessionsForDay:
+                                              sessionsForSelectedDay,
+                                          currentSessionName: current?.name,
+                                          onTap:
+                                              (s) =>
+                                                  setState(() => current = s),
+                                        ),
                               ),
                             ],
                           ),
@@ -245,7 +270,9 @@ class _DashboardPageState extends State<DashboardPage> {
                 return;
               }
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => ComparePage(sessions: sessions)),
+                MaterialPageRoute(
+                  builder: (_) => ComparePage(sessions: sessions),
+                ),
               );
             },
           ),
@@ -255,7 +282,8 @@ class _DashboardPageState extends State<DashboardPage> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => SettingsPage(themeNotifier: widget.themeNotifier),
+                  builder:
+                      (_) => SettingsPage(themeNotifier: widget.themeNotifier),
                 ),
               );
             },
@@ -263,13 +291,17 @@ class _DashboardPageState extends State<DashboardPage> {
           const SizedBox(width: 8),
           GestureDetector(
             onTap: () {
-              Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => ProfilePage(
-                  themeNotifier: widget.themeNotifier,
-                  totalSessions: sessions.length,
-                  lastSessionDate: sessions.isNotEmpty ? sessions.first.date : null,
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder:
+                      (_) => ProfilePage(
+                        themeNotifier: widget.themeNotifier,
+                        totalSessions: sessions.length,
+                        lastSessionDate:
+                            sessions.isNotEmpty ? sessions.first.date : null,
+                      ),
                 ),
-              ));
+              );
             },
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
@@ -278,8 +310,10 @@ class _DashboardPageState extends State<DashboardPage> {
                 height: 38,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: scheme.primary.withOpacity(0.15),
-                  border: Border.all(color: scheme.primary.withOpacity(0.3)),
+                  color: scheme.primary.withValues(alpha: 0.15),
+                  border: Border.all(
+                    color: scheme.primary.withValues(alpha: 0.3),
+                  ),
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -332,7 +366,9 @@ class _DashboardPageState extends State<DashboardPage> {
                             margin: const EdgeInsets.only(top: 2, right: 14),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Theme.of(context).colorScheme.primary.withOpacity(0.12),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.primary.withValues(alpha: 0.12),
                             ),
                             alignment: Alignment.center,
                             child: Text(
@@ -348,14 +384,20 @@ class _DashboardPageState extends State<DashboardPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(items[i].$1,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      color: on,
-                                    )),
+                                Text(
+                                  items[i].$1,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: on,
+                                  ),
+                                ),
                                 const SizedBox(height: 2),
-                                Text(items[i].$2,
-                                    style: TextStyle(color: on.withOpacity(0.7))),
+                                Text(
+                                  items[i].$2,
+                                  style: TextStyle(
+                                    color: on.withValues(alpha: 0.7),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -416,22 +458,26 @@ class _AppBarActionState extends State<_AppBarAction> {
             margin: const EdgeInsets.symmetric(horizontal: 2),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: isPrimary
-                  ? (_hover
-                      ? scheme.primary
-                      : scheme.primary.withOpacity(0.92))
-                  : (_hover
-                      ? on.withOpacity(0.06)
-                      : Colors.transparent),
+              color:
+                  isPrimary
+                      ? (_hover
+                          ? scheme.primary
+                          : scheme.primary.withValues(alpha: 0.92))
+                      : (_hover
+                          ? on.withValues(alpha: 0.06)
+                          : Colors.transparent),
               borderRadius: BorderRadius.circular(999),
-              border: isPrimary
-                  ? null
-                  : Border.all(color: on.withOpacity(_hover ? 0.12 : 0.08)),
+              border:
+                  isPrimary
+                      ? null
+                      : Border.all(
+                        color: on.withValues(alpha: _hover ? 0.12 : 0.08),
+                      ),
             ),
             child: Icon(
               widget.icon,
               size: 18,
-              color: isPrimary ? Colors.white : on.withOpacity(0.85),
+              color: isPrimary ? Colors.white : on.withValues(alpha: 0.85),
             ),
           ),
         ),
@@ -458,24 +504,26 @@ class _PageHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          Text(
-            eyebrow,
-            style: GoogleFonts.manrope(
-              color: scheme.primary,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0,
+        Row(
+          children: [
+            Text(
+              eyebrow,
+              style: GoogleFonts.manrope(
+                color: scheme.primary,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0,
+              ),
             ),
-          ),
-        ]),
+          ],
+        ),
         const SizedBox(height: 10),
         Text(title, style: Theme.of(context).textTheme.displaySmall),
         const SizedBox(height: 4),
         Text(
           subtitle,
           style: GoogleFonts.manrope(
-            color: on.withOpacity(0.6),
+            color: on.withValues(alpha: 0.6),
             fontSize: 14,
             height: 1.5,
           ),
@@ -500,7 +548,7 @@ class _EmptyState extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: on.withOpacity(0.07)),
+        border: Border.all(color: on.withValues(alpha: 0.07)),
       ),
       child: Column(
         children: [
@@ -511,8 +559,8 @@ class _EmptyState extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 colors: [
-                  scheme.primary.withOpacity(0.18),
-                  scheme.tertiary.withOpacity(0.18),
+                  scheme.primary.withValues(alpha: 0.18),
+                  scheme.tertiary.withValues(alpha: 0.18),
                 ],
               ),
             ),
@@ -528,7 +576,7 @@ class _EmptyState extends StatelessWidget {
             'Загрузите файлы сессий, чтобы увидеть\nграфики, статистику и подсказки.',
             textAlign: TextAlign.center,
             style: GoogleFonts.manrope(
-              color: on.withOpacity(0.6),
+              color: on.withValues(alpha: 0.6),
               fontSize: 14,
               height: 1.55,
             ),
@@ -549,11 +597,7 @@ class SessionGraphs extends StatelessWidget {
   final Session session;
   final ChartColors colors;
 
-  const SessionGraphs({
-    Key? key,
-    required this.session,
-    required this.colors,
-  }) : super(key: key);
+  const SessionGraphs({super.key, required this.session, required this.colors});
 
   @override
   Widget build(BuildContext context) {

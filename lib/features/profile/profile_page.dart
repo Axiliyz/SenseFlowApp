@@ -18,13 +18,14 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    String lastStr = lastSessionDate != null
-        ? '${lastSessionDate!.day.toString().padLeft(2, '0')}.'
-            '${lastSessionDate!.month.toString().padLeft(2, '0')}.'
-            '${lastSessionDate!.year} '
-            '${lastSessionDate!.hour.toString().padLeft(2, '0')}:'
-            '${lastSessionDate!.minute.toString().padLeft(2, '0')}'
-        : '—';
+    String lastStr =
+        lastSessionDate != null
+            ? '${lastSessionDate!.day.toString().padLeft(2, '0')}.'
+                '${lastSessionDate!.month.toString().padLeft(2, '0')}.'
+                '${lastSessionDate!.year} '
+                '${lastSessionDate!.hour.toString().padLeft(2, '0')}:'
+                '${lastSessionDate!.minute.toString().padLeft(2, '0')}'
+            : '—';
 
     return Scaffold(
       appBar: AppBar(
@@ -72,7 +73,10 @@ class ProfilePage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _SectionTitle(title: 'Внешний вид', accent: scheme.primary),
+                      _SectionTitle(
+                        title: 'Внешний вид',
+                        accent: scheme.primary,
+                      ),
                       const SizedBox(height: 14),
                       ValueListenableBuilder<ThemeMode>(
                         valueListenable: themeNotifier,
@@ -83,21 +87,25 @@ class ProfilePage extends StatelessWidget {
                                 label: 'Светлая',
                                 icon: Icons.light_mode_outlined,
                                 selected: mode == ThemeMode.light,
-                                onTap: () => themeNotifier.value = ThemeMode.light,
+                                onTap:
+                                    () => themeNotifier.value = ThemeMode.light,
                               ),
                               const SizedBox(width: 12),
                               _ThemeOption(
                                 label: 'Тёмная',
                                 icon: Icons.dark_mode_outlined,
                                 selected: mode == ThemeMode.dark,
-                                onTap: () => themeNotifier.value = ThemeMode.dark,
+                                onTap:
+                                    () => themeNotifier.value = ThemeMode.dark,
                               ),
                               const SizedBox(width: 12),
                               _ThemeOption(
                                 label: 'Системная',
                                 icon: Icons.settings_suggest_outlined,
                                 selected: mode == ThemeMode.system,
-                                onTap: () => themeNotifier.value = ThemeMode.system,
+                                onTap:
+                                    () =>
+                                        themeNotifier.value = ThemeMode.system,
                               ),
                             ],
                           );
@@ -128,7 +136,7 @@ class _SectionTitle extends StatelessWidget {
         Text(
           title,
           style: GoogleFonts.manrope(
-            color: on.withOpacity(0.7),
+            color: on.withValues(alpha: 0.7),
             fontSize: 13,
             fontWeight: FontWeight.w600,
             letterSpacing: 0,
@@ -186,7 +194,7 @@ class _StatTile extends StatelessWidget {
           Text(
             label,
             style: GoogleFonts.manrope(
-              color: on.withOpacity(0.55),
+              color: on.withValues(alpha: 0.55),
               fontSize: 13,
             ),
           ),
@@ -230,14 +238,18 @@ class _ThemeOptionState extends State<_ThemeOption> {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(vertical: 18),
             decoration: BoxDecoration(
-              color: widget.selected
-                  ? scheme.primary.withOpacity(0.12)
-                  : (_hover ? on.withOpacity(0.04) : Colors.transparent),
+              color:
+                  widget.selected
+                      ? scheme.primary.withValues(alpha: 0.12)
+                      : (_hover
+                          ? on.withValues(alpha: 0.04)
+                          : Colors.transparent),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: widget.selected
-                    ? scheme.primary.withOpacity(0.4)
-                    : on.withOpacity(0.08),
+                color:
+                    widget.selected
+                        ? scheme.primary.withValues(alpha: 0.4)
+                        : on.withValues(alpha: 0.08),
                 width: widget.selected ? 1.4 : 1,
               ),
             ),
@@ -246,7 +258,10 @@ class _ThemeOptionState extends State<_ThemeOption> {
                 Icon(
                   widget.icon,
                   size: 22,
-                  color: widget.selected ? scheme.primary : on.withOpacity(0.7),
+                  color:
+                      widget.selected
+                          ? scheme.primary
+                          : on.withValues(alpha: 0.7),
                 ),
                 const SizedBox(height: 8),
                 Text(

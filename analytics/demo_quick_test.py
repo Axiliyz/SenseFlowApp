@@ -4,27 +4,29 @@ SenseFlow Analytics - Quick Demo & Test Script
 Demonstrates all major functionality of the PCS/ZCR system
 """
 
-import numpy as np
 import sys
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from analytics.models.pcs_calculator import PCSCalculator, MultivariatePCSCalculator
-from analytics.models.zcr_calculator import ZCRCalculator, MultiZoneRatingSystem
+from analytics.anomaly.detectors import AnomalyDetector, SensorOutlierDetector
+from analytics.models.pcs_calculator import PCSCalculator
+from analytics.models.zcr_calculator import ZCRCalculator
 from analytics.statistics.advanced_stats import (
-    MahalanobisAnalyzer, KernelDensityEstimator, GaussianMixtureModeler,
-    PercentileEstimator, BootstrapAnalyzer
+    BootstrapAnalyzer,
+    GaussianMixtureModeler,
+    MahalanobisAnalyzer,
 )
 from analytics.statistics.timeseries import DynamicStabilityIndex, TrajectoryAnalyzer
-from analytics.anomaly.detectors import AnomalyDetector, SensorOutlierDetector
 
 
 def print_section(title: str):
     """Print formatted section header"""
-    print(f"\n{'='*70}")
+    print(f"\n{'=' * 70}")
     print(f"  {title}")
-    print(f"{'='*70}\n")
+    print(f"{'=' * 70}\n")
 
 
 def demo_pcs_calculation():
@@ -37,17 +39,14 @@ def demo_pcs_calculation():
 
     # Create and train PCS calculator
     pcs = PCSCalculator(
-        parameter_name="displacement",
-        normalization_method="zscore",
-        scoring_curve="exponential",
-        use_ctr=True
+        parameter_name="displacement", normalization_method="zscore", scoring_curve="exponential", use_ctr=True
     )
 
     print("Training PCS model with 1000 samples...")
     pcs.fit(training_data, ctr_method="iqr")
 
     info = pcs.get_model_info()
-    print(f"[OK] Model trained successfully")
+    print("[OK] Model trained successfully")
     print(f"  CTR Range: [{info['ctr']['lower']:.2f}, {info['ctr']['upper']:.2f}]")
     print(f"  CTR Center: {info['ctr']['center']:.2f}")
     print(f"  Normalization: {info['normalization']['method']}")
@@ -55,12 +54,14 @@ def demo_pcs_calculation():
     # Calculate PCS scores
     scores, details = pcs.calculate_pcs(test_data, return_details=True)
 
-    print(f"\nTest Measurements and PCS Scores:")
+    print("\nTest Measurements and PCS Scores:")
     print(f"{'Value':>10} {'Normalized':>12} {'Deviation':>12} {'PCS Score':>12}")
     print("-" * 50)
     for i, val in enumerate(test_data):
-        print(f"{val:>10.2f} {details['normalized_values'][i]:>12.4f} "
-              f"{details['deviations'][i]:>12.4f} {scores[i]:>12.2f}")
+        print(
+            f"{val:>10.2f} {details['normalized_values'][i]:>12.4f} "
+            f"{details['deviations'][i]:>12.4f} {scores[i]:>12.2f}"
+        )
 
     print(f"\nAverage PCS: {np.mean(scores):.2f}")
     print(f"Low quality samples (PCS < 70): {(scores < 70).sum()}")
@@ -85,13 +86,9 @@ def demo_zcr_aggregation(pcs_calculator):
     # Create ZCR calculator
     zcr = ZCRCalculator(
         zone_name="Zone_A",
-        parameter_weights={
-            "displacement": 0.5,
-            "angle": 0.3,
-            "velocity": 0.2
-        },
+        parameter_weights={"displacement": 0.5, "angle": 0.3, "velocity": 0.2},
         outlier_penalty_mode="exponential",
-        min_acceptable_pcs=60.0
+        min_acceptable_pcs=60.0,
     )
 
     zcr.add_parameter(pcs_calculator, weight=0.5)
@@ -100,29 +97,31 @@ def demo_zcr_aggregation(pcs_calculator):
     zcr.fit()
 
     print("[OK] ZCR model created with 3 parameters")
-    print(f"  Weights: Displacement=50%, Angle=30%, Velocity=20%")
-    print(f"  Outlier penalty: exponential")
+    print("  Weights: Displacement=50%, Angle=30%, Velocity=20%")
+    print("  Outlier penalty: exponential")
 
     # Calculate ZCR
     test_pcs = {
         "displacement": np.array([95.2, 88.1, 72.3, 55.8, 91.0]),
         "angle": np.array([92.5, 85.2, 78.9, 68.4, 89.1]),
-        "velocity": np.array([88.7, 91.3, 82.1, 71.2, 87.5])
+        "velocity": np.array([88.7, 91.3, 82.1, 71.2, 87.5]),
     }
 
     zcr_scores, zcr_details = zcr.calculate_zcr(test_pcs, return_details=True)
 
-    print(f"\nZCR Calculation Results:")
+    print("\nZCR Calculation Results:")
     print(f"{'Sample':>8} {'Disp PCS':>10} {'Angle PCS':>11} {'Vel PCS':>10} {'ZCR':>10} {'Status':>12}")
     print("-" * 65)
 
     for i in range(len(zcr_scores)):
         status = "Excellent" if zcr_scores[i] >= 80 else ("Good" if zcr_scores[i] >= 70 else "Critical")
-        print(f"{i+1:>8} {test_pcs['displacement'][i]:>10.1f} {test_pcs['angle'][i]:>11.1f} "
-              f"{test_pcs['velocity'][i]:>10.1f} {zcr_scores[i]:>10.2f} {status:>12}")
+        print(
+            f"{i + 1:>8} {test_pcs['displacement'][i]:>10.1f} {test_pcs['angle'][i]:>11.1f} "
+            f"{test_pcs['velocity'][i]:>10.1f} {zcr_scores[i]:>10.2f} {status:>12}"
+        )
 
     print(f"\nAverage ZCR: {np.mean(zcr_scores):.2f}")
-    print(f"Quality distribution:")
+    print("Quality distribution:")
     print(f"  Excellent (>=80): {(zcr_scores >= 80).sum()}")
     print(f"  Good (70-79): {((zcr_scores >= 70) & (zcr_scores < 80)).sum()}")
     print(f"  Critical (<70): {(zcr_scores < 70).sum()}")
@@ -139,15 +138,13 @@ def demo_advanced_statistics():
     print("-" * 60)
 
     # Generate multivariate data with outliers
-    X_train = np.random.multivariate_normal(
-        mean=[0, 0, 0],
-        cov=[[1, 0.5, 0.3], [0.5, 1, 0.4], [0.3, 0.4, 1]],
-        size=500
+    X_train = np.random.multivariate_normal(mean=[0, 0, 0], cov=[[1, 0.5, 0.3], [0.5, 1, 0.4], [0.3, 0.4, 1]], size=500)
+    X_test = np.vstack(
+        [
+            np.random.multivariate_normal([0, 0, 0], [[1, 0.5, 0.3], [0.5, 1, 0.4], [0.3, 0.4, 1]], 20),
+            [[5, 5, 5], [-4, -4, -4]],  # Outliers
+        ]
     )
-    X_test = np.vstack([
-        np.random.multivariate_normal([0, 0, 0], [[1, 0.5, 0.3], [0.5, 1, 0.4], [0.3, 0.4, 1]], 20),
-        [[5, 5, 5], [-4, -4, -4]]  # Outliers
-    ])
 
     mahal = MahalanobisAnalyzer(robust=True)
     mahal.fit(X_train)
@@ -166,9 +163,7 @@ def demo_advanced_statistics():
     data = np.random.gamma(shape=2.0, scale=10.0, size=100)
     bootstrap = BootstrapAnalyzer(n_bootstrap=5000)
 
-    point_est, lower_ci, upper_ci = bootstrap.bootstrap_confidence_interval(
-        data, statistic=np.mean, confidence=0.95
-    )
+    point_est, lower_ci, upper_ci = bootstrap.bootstrap_confidence_interval(data, statistic=np.mean, confidence=0.95)
 
     print(f"Sample mean: {np.mean(data):.2f}")
     print(f"Bootstrap estimate: {point_est:.2f}")
@@ -179,13 +174,11 @@ def demo_advanced_statistics():
     print("\n3.3 Gaussian Mixture Model (GMM)")
     print("-" * 60)
 
-    data_gmm = np.concatenate([
-        np.random.normal(0, 1, 300),
-        np.random.normal(5, 1.5, 200),
-        np.random.normal(-4, 0.8, 150)
-    ])
+    data_gmm = np.concatenate(
+        [np.random.normal(0, 1, 300), np.random.normal(5, 1.5, 200), np.random.normal(-4, 0.8, 150)]
+    )
 
-    gmm = GaussianMixtureModeler(n_components=3, covariance_type='full')
+    gmm = GaussianMixtureModeler(n_components=3, covariance_type="full")
     gmm.fit(data_gmm.reshape(-1, 1))
 
     params = gmm.get_parameters()
@@ -210,7 +203,7 @@ def demo_timeseries_analysis():
     signal_stable = 50 + 2 * np.sin(2 * np.pi * 0.5 * t) + np.random.normal(0, 0.3, len(t))
     signal_unstable = 50 + 5 * np.sin(2 * np.pi * 0.5 * t) + np.random.normal(0, 2.0, len(t)) + 0.5 * t
 
-    dsi_calc = DynamicStabilityIndex(window_size=10, smoothing_method='ewma')
+    dsi_calc = DynamicStabilityIndex(window_size=10, smoothing_method="ewma")
 
     dsi_stable, comp_stable = dsi_calc.calculate_dsi(signal_stable, return_components=True)
     dsi_unstable, comp_unstable = dsi_calc.calculate_dsi(signal_unstable, return_components=True)
@@ -234,7 +227,7 @@ def demo_timeseries_analysis():
     print("\n4.2 Trajectory Analysis")
     print("-" * 60)
 
-    theta = np.linspace(0, 4*np.pi, 100)
+    theta = np.linspace(0, 4 * np.pi, 100)
     trajectory = np.column_stack([10 * np.cos(theta), 10 * np.sin(theta)])
 
     analyzer = TrajectoryAnalyzer()
@@ -265,10 +258,7 @@ def demo_anomaly_detection():
     outlier_data = np.array([[5, 5], [-4, -4], [6, -5], [-5, 6]])
     X = np.vstack([normal_data, outlier_data])
 
-    detector = AnomalyDetector(
-        methods=['zscore', 'isolation_forest', 'lof'],
-        contamination=0.1
-    )
+    detector = AnomalyDetector(methods=["zscore", "isolation_forest", "lof"], contamination=0.1)
     detector.fit(normal_data)
 
     labels, method_preds = detector.predict(X, ensemble_voting=True)
@@ -277,16 +267,18 @@ def demo_anomaly_detection():
     print(f"Total samples: {len(X)}")
     print(f"Anomalies detected (ensemble): {(labels == -1).sum()}")
 
-    print(f"\nDetection by method:")
+    print("\nDetection by method:")
     for method, preds in method_preds.items():
         n_anomalies = (preds == -1).sum()
         print(f"  {method:20s}: {n_anomalies:3d} anomalies")
 
-    print(f"\nTop 5 anomaly scores (Isolation Forest):")
-    top_indices = np.argsort(scores['isolation_forest'])[-5:][::-1]
+    print("\nTop 5 anomaly scores (Isolation Forest):")
+    top_indices = np.argsort(scores["isolation_forest"])[-5:][::-1]
     for idx in top_indices:
-        print(f"  Sample {idx:3d}: score={scores['isolation_forest'][idx]:.3f}, "
-              f"coords=[{X[idx, 0]:6.2f}, {X[idx, 1]:6.2f}]")
+        print(
+            f"  Sample {idx:3d}: score={scores['isolation_forest'][idx]:.3f}, "
+            f"coords=[{X[idx, 0]:6.2f}, {X[idx, 1]:6.2f}]"
+        )
 
     # 5.2 Sensor Outlier Detection
     print("\n5.2 Sensor Spike & Drift Detection")
@@ -306,7 +298,7 @@ def demo_anomaly_detection():
     print(f"Drift detected: {drift}")
 
     # Clean data
-    cleaned = sensor_detector.clean_sensor_data(sensor_data, method='interpolate')
+    cleaned = sensor_detector.clean_sensor_data(sensor_data, method="interpolate")
     print(f"\nBefore cleaning: mean={sensor_data.mean():.2f}, std={sensor_data.std():.2f}")
     print(f"After cleaning:  mean={cleaned.mean():.2f}, std={cleaned.std():.2f}")
 
@@ -342,6 +334,7 @@ def main():
     except Exception as e:
         print(f"\n[ERROR] Error during demo: {e}")
         import traceback
+
         traceback.print_exc()
         return 1
 

@@ -51,7 +51,10 @@ class TxtTableExport {
     String? overrideDelimiter,
     bool openAfterSave = true,
   }) async {
-    final parsed = _parse(utf8.encode(content), overrideDelimiter: overrideDelimiter);
+    final parsed = _parse(
+      utf8.encode(content),
+      overrideDelimiter: overrideDelimiter,
+    );
     await const ExportService().exportCsv(
       fileNameWithoutExt: fileBase,
       headers: parsed.headers,
@@ -66,7 +69,10 @@ class TxtTableExport {
     String? overrideDelimiter,
     bool openAfterSave = true,
   }) async {
-    final parsed = _parse(utf8.encode(content), overrideDelimiter: overrideDelimiter);
+    final parsed = _parse(
+      utf8.encode(content),
+      overrideDelimiter: overrideDelimiter,
+    );
     await const ExportService().exportXlsx(
       fileNameWithoutExt: fileBase,
       headers: parsed.headers,
@@ -123,9 +129,8 @@ class TxtTableExport {
     // Assume first row is header if all cells are non-numeric (heuristic)
     final first = rows.first;
     final isHeader = first.any((c) => !_looksNumeric(c));
-    final headers = isHeader
-        ? first
-        : List<String>.generate(maxCols, (i) => 'Col${i + 1}');
+    final headers =
+        isHeader ? first : List<String>.generate(maxCols, (i) => 'Col${i + 1}');
 
     final dataRows = isHeader ? rows.sublist(1) : rows;
 
@@ -140,17 +145,25 @@ class TxtTableExport {
     // Inspect first 20 non-empty lines
     final sample = lines.take(20).toList();
 
-    Map<String, int> counts = {
-      '\t': 0,
-      ';': 0,
-      ',': 0,
-    };
+    Map<String, int> counts = {'\t': 0, ';': 0, ',': 0};
     int spacedHits = 0;
 
     for (final l in sample) {
-      counts.update('\t', (v) => v + _count(l, '\t'), ifAbsent: () => _count(l, '\t'));
-      counts.update(';', (v) => v + _count(l, ';'), ifAbsent: () => _count(l, ';'));
-      counts.update(',', (v) => v + _count(l, ','), ifAbsent: () => _count(l, ','));
+      counts.update(
+        '\t',
+        (v) => v + _count(l, '\t'),
+        ifAbsent: () => _count(l, '\t'),
+      );
+      counts.update(
+        ';',
+        (v) => v + _count(l, ';'),
+        ifAbsent: () => _count(l, ';'),
+      );
+      counts.update(
+        ',',
+        (v) => v + _count(l, ','),
+        ifAbsent: () => _count(l, ','),
+      );
       if (RegExp(r'\S\s{2,}\S').hasMatch(l)) spacedHits++;
     }
 

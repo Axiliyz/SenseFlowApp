@@ -4,9 +4,8 @@ Implements: DSI (Dynamic Stability Index), Savitzky-Golay filter, EWMA smoothing
 """
 
 import numpy as np
-from typing import Optional, Tuple, Union
-from scipy.signal import savgol_filter
 from scipy.ndimage import uniform_filter1d
+from scipy.signal import savgol_filter
 
 
 class TimeSeriesSmoother:
@@ -16,11 +15,7 @@ class TimeSeriesSmoother:
 
     @staticmethod
     def savitzky_golay_filter(
-        data: np.ndarray,
-        window_length: int = 5,
-        polyorder: int = 2,
-        deriv: int = 0,
-        mode: str = 'interp'
+        data: np.ndarray, window_length: int = 5, polyorder: int = 2, deriv: int = 0, mode: str = "interp"
     ) -> np.ndarray:
         """
         Savitzky-Golay filter for smoothing time series data
@@ -43,17 +38,11 @@ class TimeSeriesSmoother:
             return savgol_filter(data, window_length, polyorder, deriv=deriv, mode=mode)
         else:
             return np.apply_along_axis(
-                lambda x: savgol_filter(x, window_length, polyorder, deriv=deriv, mode=mode),
-                axis=0,
-                arr=data
+                lambda x: savgol_filter(x, window_length, polyorder, deriv=deriv, mode=mode), axis=0, arr=data
             )
 
     @staticmethod
-    def exponential_weighted_moving_average(
-        data: np.ndarray,
-        alpha: float = 0.3,
-        adjust: bool = False
-    ) -> np.ndarray:
+    def exponential_weighted_moving_average(data: np.ndarray, alpha: float = 0.3, adjust: bool = False) -> np.ndarray:
         """
         Exponential Weighted Moving Average (EWMA)
 
@@ -73,11 +62,7 @@ class TimeSeriesSmoother:
         if data.ndim == 1:
             return TimeSeriesSmoother._ewma_1d(data, alpha, adjust)
         else:
-            return np.apply_along_axis(
-                lambda x: TimeSeriesSmoother._ewma_1d(x, alpha, adjust),
-                axis=0,
-                arr=data
-            )
+            return np.apply_along_axis(lambda x: TimeSeriesSmoother._ewma_1d(x, alpha, adjust), axis=0, arr=data)
 
     @staticmethod
     def _ewma_1d(data: np.ndarray, alpha: float, adjust: bool) -> np.ndarray:
@@ -100,11 +85,7 @@ class TimeSeriesSmoother:
         return result
 
     @staticmethod
-    def moving_average(
-        data: np.ndarray,
-        window_size: int = 5,
-        mode: str = 'same'
-    ) -> np.ndarray:
+    def moving_average(data: np.ndarray, window_size: int = 5, mode: str = "same") -> np.ndarray:
         """
         Simple moving average
 
@@ -117,23 +98,19 @@ class TimeSeriesSmoother:
             Smoothed data
         """
         if data.ndim == 1:
-            if mode == 'same':
-                return uniform_filter1d(data, size=window_size, mode='nearest')
+            if mode == "same":
+                return uniform_filter1d(data, size=window_size, mode="nearest")
             else:
                 return np.convolve(data, np.ones(window_size) / window_size, mode=mode)
         else:
             return np.apply_along_axis(
-                lambda x: uniform_filter1d(x, size=window_size, mode='nearest'),
-                axis=0,
-                arr=data
+                lambda x: uniform_filter1d(x, size=window_size, mode="nearest"), axis=0, arr=data
             )
 
     @staticmethod
     def double_exponential_smoothing(
-        data: np.ndarray,
-        alpha: float = 0.3,
-        beta: float = 0.1
-    ) -> Tuple[np.ndarray, np.ndarray]:
+        data: np.ndarray, alpha: float = 0.3, beta: float = 0.1
+    ) -> tuple[np.ndarray, np.ndarray]:
         """
         Double Exponential Smoothing (Holt's method)
         Handles data with trend
@@ -154,8 +131,8 @@ class TimeSeriesSmoother:
         trend[0] = data[1] - data[0] if n > 1 else 0
 
         for t in range(1, n):
-            level[t] = alpha * data[t] + (1 - alpha) * (level[t-1] + trend[t-1])
-            trend[t] = beta * (level[t] - level[t-1]) + (1 - beta) * trend[t-1]
+            level[t] = alpha * data[t] + (1 - alpha) * (level[t - 1] + trend[t - 1])
+            trend[t] = beta * (level[t] - level[t - 1]) + (1 - beta) * trend[t - 1]
 
         return level, trend
 
@@ -166,12 +143,7 @@ class DynamicStabilityIndex:
     Quantifies how stable/consistent a parameter is
     """
 
-    def __init__(
-        self,
-        window_size: int = 10,
-        smoothing_method: str = 'ewma',
-        smoothing_params: Optional[dict] = None
-    ):
+    def __init__(self, window_size: int = 10, smoothing_method: str = "ewma", smoothing_params: dict | None = None):
         """
         Args:
             window_size: Window for local variance calculation
@@ -183,11 +155,7 @@ class DynamicStabilityIndex:
         self.smoothing_params = smoothing_params or {}
         self.smoother = TimeSeriesSmoother()
 
-    def calculate_dsi(
-        self,
-        timeseries: np.ndarray,
-        return_components: bool = False
-    ) -> Union[float, Tuple[float, dict]]:
+    def calculate_dsi(self, timeseries: np.ndarray, return_components: bool = False) -> float | tuple[float, dict]:
         """
         Calculate Dynamic Stability Index
 
@@ -209,21 +177,12 @@ class DynamicStabilityIndex:
             raise ValueError(f"Time series too short for window_size={self.window_size}")
 
         # Apply smoothing first
-        if self.smoothing_method == 'ewma':
-            smoothed = self.smoother.exponential_weighted_moving_average(
-                timeseries,
-                **self.smoothing_params
-            )
-        elif self.smoothing_method == 'savgol':
-            smoothed = self.smoother.savitzky_golay_filter(
-                timeseries,
-                **self.smoothing_params
-            )
-        elif self.smoothing_method == 'ma':
-            smoothed = self.smoother.moving_average(
-                timeseries,
-                **self.smoothing_params
-            )
+        if self.smoothing_method == "ewma":
+            smoothed = self.smoother.exponential_weighted_moving_average(timeseries, **self.smoothing_params)
+        elif self.smoothing_method == "savgol":
+            smoothed = self.smoother.savitzky_golay_filter(timeseries, **self.smoothing_params)
+        elif self.smoothing_method == "ma":
+            smoothed = self.smoother.moving_average(timeseries, **self.smoothing_params)
         else:
             smoothed = timeseries
 
@@ -243,23 +202,18 @@ class DynamicStabilityIndex:
         cv = np.std(timeseries) / (abs(mean_value) + 1e-10)
 
         # Aggregate DSI (weighted combination)
-        dsi = (
-            0.4 * mean_local_variance +
-            0.3 * trend_instability +
-            0.2 * normalized_range +
-            0.1 * cv
-        )
+        dsi = 0.4 * mean_local_variance + 0.3 * trend_instability + 0.2 * normalized_range + 0.1 * cv
 
         if return_components:
             components = {
-                'dsi': float(dsi),
-                'local_variance': float(mean_local_variance),
-                'trend_instability': float(trend_instability),
-                'normalized_range': float(normalized_range),
-                'coefficient_variation': float(cv),
-                'raw_std': float(np.std(timeseries)),
-                'raw_mean': float(mean_value),
-                'smoothed_series': smoothed.tolist()
+                "dsi": float(dsi),
+                "local_variance": float(mean_local_variance),
+                "trend_instability": float(trend_instability),
+                "normalized_range": float(normalized_range),
+                "coefficient_variation": float(cv),
+                "raw_std": float(np.std(timeseries)),
+                "raw_mean": float(mean_value),
+                "smoothed_series": smoothed.tolist(),
             }
             return dsi, components
 
@@ -272,7 +226,7 @@ class DynamicStabilityIndex:
         variances = np.zeros(n - window_size + 1)
 
         for i in range(len(variances)):
-            window = data[i:i + window_size]
+            window = data[i : i + window_size]
             variances[i] = np.var(window)
 
         return variances
@@ -295,11 +249,7 @@ class DynamicStabilityIndex:
 
         return trend_instability
 
-    def calculate_stability_score(
-        self,
-        timeseries: np.ndarray,
-        scale: float = 100.0
-    ) -> float:
+    def calculate_stability_score(self, timeseries: np.ndarray, scale: float = 100.0) -> float:
         """
         Convert DSI to stability score [0, 100]
         Higher score = more stable
@@ -378,11 +328,7 @@ class TrajectoryAnalyzer:
         """
         if smooth:
             smoother = TimeSeriesSmoother()
-            trajectory = smoother.savitzky_golay_filter(
-                trajectory,
-                window_length=5,
-                polyorder=2
-            )
+            trajectory = smoother.savitzky_golay_filter(trajectory, window_length=5, polyorder=2)
 
         # First derivative (velocity)
         velocity = np.gradient(trajectory, axis=0)
@@ -395,7 +341,7 @@ class TrajectoryAnalyzer:
         if trajectory.shape[1] == 2:
             cross_product = velocity[:, 0] * acceleration[:, 1] - velocity[:, 1] * acceleration[:, 0]
             velocity_norm = np.linalg.norm(velocity, axis=1)
-            curvature = np.abs(cross_product) / (velocity_norm ** 3 + 1e-10)
+            curvature = np.abs(cross_product) / (velocity_norm**3 + 1e-10)
         else:
             # General case (3D+)
             cross = np.cross(velocity, acceleration)
@@ -429,10 +375,7 @@ class TrajectoryAnalyzer:
         return jerk_magnitude
 
     @staticmethod
-    def trajectory_smoothness_score(
-        trajectory: np.ndarray,
-        scale: float = 100.0
-    ) -> float:
+    def trajectory_smoothness_score(trajectory: np.ndarray, scale: float = 100.0) -> float:
         """
         Calculate overall trajectory smoothness score
 

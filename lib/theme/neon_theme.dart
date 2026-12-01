@@ -3,10 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'neon_colors.dart';
 
 TextTheme _buildTextTheme(TextTheme base, Color onSurface) {
-  final body = GoogleFonts.manropeTextTheme(base).apply(
-    bodyColor: onSurface,
-    displayColor: onSurface,
-  );
+  final body = GoogleFonts.manropeTextTheme(
+    base,
+  ).apply(bodyColor: onSurface, displayColor: onSurface);
   final display = GoogleFonts.fraunces(
     color: onSurface,
     fontWeight: FontWeight.w500,
@@ -17,8 +16,16 @@ TextTheme _buildTextTheme(TextTheme base, Color onSurface) {
     displayLarge: display.copyWith(fontSize: 40, height: 1.05),
     displayMedium: display.copyWith(fontSize: 32, height: 1.1),
     displaySmall: display.copyWith(fontSize: 26, height: 1.15),
-    headlineMedium: display.copyWith(fontSize: 22, height: 1.2, fontWeight: FontWeight.w600),
-    headlineSmall: display.copyWith(fontSize: 18, height: 1.25, fontWeight: FontWeight.w600),
+    headlineMedium: display.copyWith(
+      fontSize: 22,
+      height: 1.2,
+      fontWeight: FontWeight.w600,
+    ),
+    headlineSmall: display.copyWith(
+      fontSize: 18,
+      height: 1.25,
+      fontWeight: FontWeight.w600,
+    ),
     titleLarge: body.titleLarge?.copyWith(
       fontWeight: FontWeight.w700,
       letterSpacing: -0.2,
@@ -39,7 +46,7 @@ TextTheme _buildTextTheme(TextTheme base, Color onSurface) {
 ThemeData neonLightTheme(BuildContext ctx) {
   final base = ThemeData.light(useMaterial3: true);
   const on = kOnSurfaceLight;
-  final hairline = on.withOpacity(0.08);
+  final hairline = on.withValues(alpha: 0.08);
 
   return base.copyWith(
     colorScheme: const ColorScheme.light(
@@ -59,7 +66,7 @@ ThemeData neonLightTheme(BuildContext ctx) {
     appBarTheme: AppBarTheme(
       elevation: 0,
       scrolledUnderElevation: 0,
-      backgroundColor: kLightScaffold.withOpacity(0.85),
+      backgroundColor: kLightScaffold.withValues(alpha: 0.85),
       surfaceTintColor: Colors.transparent,
       foregroundColor: on,
       centerTitle: false,
@@ -78,7 +85,7 @@ ThemeData neonLightTheme(BuildContext ctx) {
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: hairline),
       ),
-      shadowColor: on.withOpacity(0.08),
+      shadowColor: on.withValues(alpha: 0.08),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: kLightSurface,
@@ -96,8 +103,8 @@ ThemeData neonLightTheme(BuildContext ctx) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: kLightSurfaceHi.withOpacity(0.5),
-      hintStyle: TextStyle(color: on.withOpacity(0.4)),
+      fillColor: kLightSurfaceHi.withValues(alpha: 0.5),
+      hintStyle: TextStyle(color: on.withValues(alpha: 0.4)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -129,7 +136,7 @@ ThemeData neonLightTheme(BuildContext ctx) {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: kSageLight,
-        side: BorderSide(color: kSageLight.withOpacity(0.4)),
+        side: BorderSide(color: kSageLight.withValues(alpha: 0.4)),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         textStyle: GoogleFonts.manrope(fontWeight: FontWeight.w600),
@@ -143,13 +150,13 @@ ThemeData neonLightTheme(BuildContext ctx) {
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
-        foregroundColor: on.withOpacity(0.75),
-        hoverColor: kSageLight.withOpacity(0.08),
+        foregroundColor: on.withValues(alpha: 0.75),
+        hoverColor: kSageLight.withValues(alpha: 0.08),
       ),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: kLightSurfaceHi,
-      selectedColor: kSageLight.withOpacity(0.15),
+      selectedColor: kSageLight.withValues(alpha: 0.15),
       labelStyle: GoogleFonts.manrope(color: on, fontWeight: FontWeight.w500),
       side: BorderSide(color: hairline),
       shape: const StadiumBorder(),
@@ -176,7 +183,7 @@ ThemeData neonLightTheme(BuildContext ctx) {
 ThemeData neonDarkTheme(BuildContext ctx) {
   final base = ThemeData.dark(useMaterial3: true);
   const on = kOnSurfaceDark;
-  final hairline = on.withOpacity(0.08);
+  final hairline = on.withValues(alpha: 0.08);
 
   return base.copyWith(
     colorScheme: const ColorScheme.dark(
@@ -196,7 +203,7 @@ ThemeData neonDarkTheme(BuildContext ctx) {
     appBarTheme: AppBarTheme(
       elevation: 0,
       scrolledUnderElevation: 0,
-      backgroundColor: kBgDark.withOpacity(0.85),
+      backgroundColor: kBgDark.withValues(alpha: 0.85),
       surfaceTintColor: Colors.transparent,
       foregroundColor: on,
       centerTitle: false,
@@ -215,7 +222,7 @@ ThemeData neonDarkTheme(BuildContext ctx) {
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: hairline),
       ),
-      shadowColor: Colors.black.withOpacity(0.4),
+      shadowColor: Colors.black.withValues(alpha: 0.4),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: kPanelDark,
@@ -233,8 +240,8 @@ ThemeData neonDarkTheme(BuildContext ctx) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: kPanelDarkHi.withOpacity(0.6),
-      hintStyle: TextStyle(color: on.withOpacity(0.4)),
+      fillColor: kPanelDarkHi.withValues(alpha: 0.6),
+      hintStyle: TextStyle(color: on.withValues(alpha: 0.4)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -266,7 +273,7 @@ ThemeData neonDarkTheme(BuildContext ctx) {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: kSageDark,
-        side: BorderSide(color: kSageDark.withOpacity(0.4)),
+        side: BorderSide(color: kSageDark.withValues(alpha: 0.4)),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         textStyle: GoogleFonts.manrope(fontWeight: FontWeight.w600),
@@ -280,13 +287,13 @@ ThemeData neonDarkTheme(BuildContext ctx) {
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
-        foregroundColor: on.withOpacity(0.75),
-        hoverColor: kSageDark.withOpacity(0.1),
+        foregroundColor: on.withValues(alpha: 0.75),
+        hoverColor: kSageDark.withValues(alpha: 0.1),
       ),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: kPanelDarkHi,
-      selectedColor: kSageDark.withOpacity(0.18),
+      selectedColor: kSageDark.withValues(alpha: 0.18),
       labelStyle: GoogleFonts.manrope(color: on, fontWeight: FontWeight.w500),
       side: BorderSide(color: hairline),
       shape: const StadiumBorder(),

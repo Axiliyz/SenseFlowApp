@@ -2,8 +2,9 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:senseflow/utils/stats.dart';
 
-List<FlSpot> spots(List<double> ys) =>
-    [for (var i = 0; i < ys.length; i++) FlSpot(i.toDouble(), ys[i])];
+List<FlSpot> spots(List<double> ys) => [
+  for (var i = 0; i < ys.length; i++) FlSpot(i.toDouble(), ys[i]),
+];
 
 void main() {
   test('HRV uses beat intervals in time order', () {

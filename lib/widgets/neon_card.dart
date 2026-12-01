@@ -24,18 +24,20 @@ class NeonCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: on.withOpacity(0.07)),
-        boxShadow: elevated
-            ? [
-                BoxShadow(
-                  color: isDark
-                      ? Colors.black.withOpacity(0.25)
-                      : on.withOpacity(0.04),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-              ]
-            : const [],
+        border: Border.all(color: on.withValues(alpha: 0.07)),
+        boxShadow:
+            elevated
+                ? [
+                  BoxShadow(
+                    color:
+                        isDark
+                            ? Colors.black.withValues(alpha: 0.25)
+                            : on.withValues(alpha: 0.04),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ]
+                : const [],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),

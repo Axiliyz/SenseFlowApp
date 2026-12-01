@@ -25,13 +25,15 @@ class ExportButtons extends StatelessWidget {
 
   String _timestamp() {
     final now = DateTime.now();
-    return DateFormat("yyyy-MM-dd'T'HH-mm-ss").format(now); // безопасно для имён файлов
+    return DateFormat(
+      "yyyy-MM-dd'T'HH-mm-ss",
+    ).format(now); // безопасно для имён файлов
   }
 
   @override
   Widget build(BuildContext context) {
     final export = const ExportService();
-    final base = '${fileNamePrefix}_' + _timestamp();
+    final base = '${fileNamePrefix}_${_timestamp()}';
 
     return Wrap(
       spacing: 12,
@@ -47,6 +49,7 @@ class ExportButtons extends StatelessWidget {
               rows: rows,
               openAfterSave: openAfterSave,
             );
+            if (!context.mounted) return;
             _snack(context, 'CSV сохранён');
           },
         ),
@@ -61,6 +64,7 @@ class ExportButtons extends StatelessWidget {
               sheetName: sheetName,
               openAfterSave: openAfterSave,
             );
+            if (!context.mounted) return;
             _snack(context, 'XLSX сохранён');
           },
         ),
@@ -70,6 +74,7 @@ class ExportButtons extends StatelessWidget {
             label: const Text('PDF'),
             onPressed: () async {
               await onExportPdf!();
+              if (!context.mounted) return;
               _snack(context, 'PDF сохранён');
             },
           ),
@@ -84,6 +89,7 @@ class ExportButtons extends StatelessWidget {
                   rows: rows,
                   openAfterSave: openAfterSave,
                 );
+                if (!context.mounted) return;
                 _snack(context, 'CSV сохранён');
                 break;
               case 'xlsx':
@@ -94,22 +100,31 @@ class ExportButtons extends StatelessWidget {
                   sheetName: sheetName,
                   openAfterSave: openAfterSave,
                 );
+                if (!context.mounted) return;
                 _snack(context, 'XLSX сохранён');
                 break;
               case 'pdf':
                 if (onExportPdf != null) {
                   await onExportPdf!();
+                  if (!context.mounted) return;
                   _snack(context, 'PDF сохранён');
                 }
                 break;
             }
           },
-          itemBuilder: (context) => [
-            const PopupMenuItem(value: 'csv', child: Text('Экспорт в CSV')),
-            const PopupMenuItem(value: 'xlsx', child: Text('Экспорт в XLSX')),
-            if (onExportPdf != null)
-              const PopupMenuItem(value: 'pdf', child: Text('Экспорт в PDF')),
-          ],
+          itemBuilder:
+              (context) => [
+                const PopupMenuItem(value: 'csv', child: Text('Экспорт в CSV')),
+                const PopupMenuItem(
+                  value: 'xlsx',
+                  child: Text('Экспорт в XLSX'),
+                ),
+                if (onExportPdf != null)
+                  const PopupMenuItem(
+                    value: 'pdf',
+                    child: Text('Экспорт в PDF'),
+                  ),
+              ],
           child: const Padding(
             padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
             child: Icon(Icons.more_vert),

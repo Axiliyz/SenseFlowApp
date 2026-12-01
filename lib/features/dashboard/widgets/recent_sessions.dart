@@ -31,7 +31,7 @@ class RecentSessions extends StatelessWidget {
                 Text(
                   'Недавние сессии',
                   style: GoogleFonts.manrope(
-                    color: on.withOpacity(0.7),
+                    color: on.withValues(alpha: 0.7),
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0,
@@ -41,7 +41,7 @@ class RecentSessions extends StatelessWidget {
                 Text(
                   '${sessions.length}',
                   style: GoogleFonts.manrope(
-                    color: on.withOpacity(0.5),
+                    color: on.withValues(alpha: 0.5),
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -55,7 +55,7 @@ class RecentSessions extends StatelessWidget {
               child: Text(
                 'Нет загруженных сессий',
                 style: GoogleFonts.manrope(
-                  color: on.withOpacity(0.5),
+                  color: on.withValues(alpha: 0.5),
                   fontSize: 13,
                   fontStyle: FontStyle.italic,
                 ),
@@ -66,12 +66,13 @@ class RecentSessions extends StatelessWidget {
               shrinkWrap: true,
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 14),
               itemCount: sessions.length > 8 ? 8 : sessions.length,
-              itemBuilder: (_, i) => _SessionRow(
-                session: sessions[i],
-                isActive: currentSessionName == sessions[i].name,
-                onTap: () => onTap(sessions[i]),
-                showDate: true,
-              ),
+              itemBuilder:
+                  (_, i) => _SessionRow(
+                    session: sessions[i],
+                    isActive: currentSessionName == sessions[i].name,
+                    onTap: () => onTap(sessions[i]),
+                    showDate: true,
+                  ),
             ),
           ),
         ],
@@ -109,8 +110,8 @@ class _SessionRowState extends State<_SessionRow> {
     final hh = d.hour.toString().padLeft(2, '0');
     final mi = d.minute.toString().padLeft(2, '0');
 
-    final activeBg = scheme.primary.withOpacity(0.12);
-    final hoverBg = on.withOpacity(0.04);
+    final activeBg = scheme.primary.withValues(alpha: 0.12);
+    final hoverBg = on.withValues(alpha: 0.04);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
@@ -123,7 +124,10 @@ class _SessionRowState extends State<_SessionRow> {
           margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
-            color: widget.isActive ? activeBg : (_hover ? hoverBg : Colors.transparent),
+            color:
+                widget.isActive
+                    ? activeBg
+                    : (_hover ? hoverBg : Colors.transparent),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
@@ -132,7 +136,10 @@ class _SessionRowState extends State<_SessionRow> {
                 width: 6,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: widget.isActive ? scheme.primary : on.withOpacity(0.08),
+                  color:
+                      widget.isActive
+                          ? scheme.primary
+                          : on.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
@@ -154,7 +161,7 @@ class _SessionRowState extends State<_SessionRow> {
                       Text(
                         '$hh:$mi',
                         style: GoogleFonts.manrope(
-                          color: on.withOpacity(0.55),
+                          color: on.withValues(alpha: 0.55),
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
@@ -164,9 +171,17 @@ class _SessionRowState extends State<_SessionRow> {
                 ),
               ),
               if (widget.isActive)
-                Icon(Icons.arrow_forward_rounded, size: 16, color: scheme.primary)
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 16,
+                  color: scheme.primary,
+                )
               else
-                Icon(Icons.chevron_right_rounded, size: 18, color: on.withOpacity(0.3)),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: on.withValues(alpha: 0.3),
+                ),
             ],
           ),
         ),

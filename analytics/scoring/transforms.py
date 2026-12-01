@@ -4,7 +4,6 @@ Implements: Exponential penalty, Logistic/Sigmoid, Piecewise quadratic curves
 """
 
 import numpy as np
-from typing import Optional, Union, Tuple, Callable
 from scipy.special import expit  # Logistic sigmoid function
 
 
@@ -15,11 +14,7 @@ class ScoringTransforms:
     """
 
     @staticmethod
-    def exponential_penalty(
-        deviation: np.ndarray,
-        lambda_param: float = 1.0,
-        scale: float = 100.0
-    ) -> np.ndarray:
+    def exponential_penalty(deviation: np.ndarray, lambda_param: float = 1.0, scale: float = 100.0) -> np.ndarray:
         """
         Exponential penalty function for distance from target
 
@@ -43,7 +38,7 @@ class ScoringTransforms:
         lambda_inside: float = 0.5,
         lambda_outside: float = 2.0,
         threshold: float = 1.0,
-        scale: float = 100.0
+        scale: float = 100.0,
     ) -> np.ndarray:
         """
         Double exponential with different penalties inside/outside threshold
@@ -68,11 +63,7 @@ class ScoringTransforms:
 
     @staticmethod
     def logistic_transform(
-        deviation: np.ndarray,
-        midpoint: float = 0.0,
-        steepness: float = 1.0,
-        scale: float = 100.0,
-        invert: bool = True
+        deviation: np.ndarray, midpoint: float = 0.0, steepness: float = 1.0, scale: float = 100.0, invert: bool = True
     ) -> np.ndarray:
         """
         Logistic (sigmoid) scoring function
@@ -101,12 +92,7 @@ class ScoringTransforms:
         return scores
 
     @staticmethod
-    def sigmoid_transform(
-        x: np.ndarray,
-        x_min: float = 0.0,
-        x_max: float = 1.0,
-        scale: float = 100.0
-    ) -> np.ndarray:
+    def sigmoid_transform(x: np.ndarray, x_min: float = 0.0, x_max: float = 1.0, scale: float = 100.0) -> np.ndarray:
         """
         Standard sigmoid mapping [x_min, x_max] → [0, scale]
 
@@ -127,11 +113,7 @@ class ScoringTransforms:
         return scores
 
     @staticmethod
-    def piecewise_quadratic(
-        deviation: np.ndarray,
-        breakpoint: float = 1.0,
-        scale: float = 100.0
-    ) -> np.ndarray:
+    def piecewise_quadratic(deviation: np.ndarray, breakpoint: float = 1.0, scale: float = 100.0) -> np.ndarray:
         """
         Piecewise quadratic scoring function
 
@@ -163,11 +145,7 @@ class ScoringTransforms:
         return np.clip(scores, 0, scale)
 
     @staticmethod
-    def gaussian_scoring(
-        deviation: np.ndarray,
-        sigma: float = 1.0,
-        scale: float = 100.0
-    ) -> np.ndarray:
+    def gaussian_scoring(deviation: np.ndarray, sigma: float = 1.0, scale: float = 100.0) -> np.ndarray:
         """
         Gaussian (normal distribution) scoring
 
@@ -181,15 +159,12 @@ class ScoringTransforms:
         Returns:
             Gaussian scores
         """
-        scores = scale * np.exp(-(deviation ** 2) / (2 * sigma ** 2))
+        scores = scale * np.exp(-(deviation**2) / (2 * sigma**2))
         return scores
 
     @staticmethod
     def inverse_distance_scoring(
-        deviation: np.ndarray,
-        power: float = 1.0,
-        epsilon: float = 0.1,
-        scale: float = 100.0
+        deviation: np.ndarray, power: float = 1.0, epsilon: float = 0.1, scale: float = 100.0
     ) -> np.ndarray:
         """
         Inverse distance weighting
@@ -210,11 +185,7 @@ class ScoringTransforms:
         return np.clip(scores, 0, scale)
 
     @staticmethod
-    def step_function_scoring(
-        deviation: np.ndarray,
-        thresholds: list,
-        scores: list
-    ) -> np.ndarray:
+    def step_function_scoring(deviation: np.ndarray, thresholds: list, scores: list) -> np.ndarray:
         """
         Step function with multiple thresholds
 
@@ -235,7 +206,7 @@ class ScoringTransforms:
 
         for i, threshold in enumerate(reversed(thresholds)):
             mask = abs_dev <= threshold
-            result = np.where(mask, scores[-(i+2)], result)
+            result = np.where(mask, scores[-(i + 2)], result)
 
         return result
 
@@ -245,11 +216,7 @@ class AdaptiveScoringCurve:
     Adaptive scoring curve that selects optimal transform based on data distribution
     """
 
-    def __init__(
-        self,
-        curve_type: str = 'exponential',
-        auto_tune: bool = True
-    ):
+    def __init__(self, curve_type: str = "exponential", auto_tune: bool = True):
         """
         Args:
             curve_type: 'exponential', 'logistic', 'quadratic', 'gaussian'
@@ -260,7 +227,7 @@ class AdaptiveScoringCurve:
         self.params = {}
         self.fitted = False
 
-    def fit(self, deviations: np.ndarray) -> 'AdaptiveScoringCurve':
+    def fit(self, deviations: np.ndarray) -> "AdaptiveScoringCurve":
         """
         Fit curve parameters to deviation distribution
 
@@ -277,24 +244,24 @@ class AdaptiveScoringCurve:
 
         abs_dev = np.abs(deviations)
 
-        if self.curve_type == 'exponential':
+        if self.curve_type == "exponential":
             # Tune lambda to median deviation
             median_dev = np.median(abs_dev)
-            self.params['lambda_param'] = 1.0 / max(median_dev, 0.1)
+            self.params["lambda_param"] = 1.0 / max(median_dev, 0.1)
 
-        elif self.curve_type == 'logistic':
+        elif self.curve_type == "logistic":
             # Tune steepness to IQR
             q75 = np.percentile(abs_dev, 75)
-            self.params['steepness'] = 2.0 / max(q75, 0.1)
-            self.params['midpoint'] = np.median(abs_dev)
+            self.params["steepness"] = 2.0 / max(q75, 0.1)
+            self.params["midpoint"] = np.median(abs_dev)
 
-        elif self.curve_type == 'quadratic':
+        elif self.curve_type == "quadratic":
             # Tune breakpoint to 75th percentile
-            self.params['breakpoint'] = np.percentile(abs_dev, 75)
+            self.params["breakpoint"] = np.percentile(abs_dev, 75)
 
-        elif self.curve_type == 'gaussian':
+        elif self.curve_type == "gaussian":
             # Tune sigma to std deviation
-            self.params['sigma'] = np.std(deviations)
+            self.params["sigma"] = np.std(deviations)
 
         self.fitted = True
         return self
@@ -302,10 +269,10 @@ class AdaptiveScoringCurve:
     def _set_default_params(self):
         """Set default parameters for each curve type"""
         defaults = {
-            'exponential': {'lambda_param': 1.0},
-            'logistic': {'steepness': 1.0, 'midpoint': 0.0},
-            'quadratic': {'breakpoint': 1.0},
-            'gaussian': {'sigma': 1.0}
+            "exponential": {"lambda_param": 1.0},
+            "logistic": {"steepness": 1.0, "midpoint": 0.0},
+            "quadratic": {"breakpoint": 1.0},
+            "gaussian": {"sigma": 1.0},
         }
         self.params = defaults.get(self.curve_type, {})
 
@@ -324,13 +291,13 @@ class AdaptiveScoringCurve:
 
         scorer = ScoringTransforms()
 
-        if self.curve_type == 'exponential':
+        if self.curve_type == "exponential":
             return scorer.exponential_penalty(deviation, **self.params)
-        elif self.curve_type == 'logistic':
+        elif self.curve_type == "logistic":
             return scorer.logistic_transform(deviation, **self.params)
-        elif self.curve_type == 'quadratic':
+        elif self.curve_type == "quadratic":
             return scorer.piecewise_quadratic(deviation, **self.params)
-        elif self.curve_type == 'gaussian':
+        elif self.curve_type == "gaussian":
             return scorer.gaussian_scoring(deviation, **self.params)
         else:
             raise ValueError(f"Unknown curve type: {self.curve_type}")

@@ -14,7 +14,9 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: dart format --output=none --set-exit-if-changed lib test
+      # infos — только устаревший material.dart: переход на material_ui ждёт поддержки в fl_chart и др.
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
 
   analytics:
@@ -29,6 +31,8 @@ jobs:
         run: |
           grep -vE '^(jupyter|jupyterlab|matplotlib|seaborn|plotly)==' requirements.txt > requirements-ci.txt
           pip install -r requirements-ci.txt
+      - name: Ruff
+        run: pip install ruff && ruff check . && ruff format --check .
       - name: API imports
         run: python -c "import analytics.api.endpoints"
       - name: Analytics demo

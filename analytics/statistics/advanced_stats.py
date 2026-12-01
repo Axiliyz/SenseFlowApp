@@ -4,12 +4,10 @@ Implements: Mahalanobis distance, KDE, GMM, Bootstrap, Percentile estimation
 """
 
 import numpy as np
-from typing import Optional, Tuple, Union
 from scipy import stats
-from scipy.spatial.distance import mahalanobis
+from sklearn.covariance import EmpiricalCovariance, MinCovDet
 from sklearn.mixture import GaussianMixture
 from sklearn.neighbors import KernelDensity
-from sklearn.covariance import EmpiricalCovariance, MinCovDet
 
 
 class MahalanobisAnalyzer:
@@ -29,7 +27,7 @@ class MahalanobisAnalyzer:
         self.covariance_ = None
         self.inv_covariance_ = None
 
-    def fit(self, X: np.ndarray) -> 'MahalanobisAnalyzer':
+    def fit(self, X: np.ndarray) -> "MahalanobisAnalyzer":
         """
         Fit covariance matrix and mean
 
@@ -72,11 +70,8 @@ class MahalanobisAnalyzer:
         return distances
 
     def detect_outliers(
-        self,
-        X: np.ndarray,
-        threshold: float = 3.0,
-        use_chi2: bool = True
-    ) -> Tuple[np.ndarray, np.ndarray]:
+        self, X: np.ndarray, threshold: float = 3.0, use_chi2: bool = True
+    ) -> tuple[np.ndarray, np.ndarray]:
         """
         Detect outliers based on Mahalanobis distance
 
@@ -107,11 +102,7 @@ class KernelDensityEstimator:
     Non-parametric density estimation
     """
 
-    def __init__(
-        self,
-        bandwidth: Union[float, str] = 'scott',
-        kernel: str = 'gaussian'
-    ):
+    def __init__(self, bandwidth: float | str = "scott", kernel: str = "gaussian"):
         """
         Args:
             bandwidth: KDE bandwidth ('scott', 'silverman', or float)
@@ -122,7 +113,7 @@ class KernelDensityEstimator:
         self.kde = None
         self.X_train = None
 
-    def fit(self, X: np.ndarray) -> 'KernelDensityEstimator':
+    def fit(self, X: np.ndarray) -> "KernelDensityEstimator":
         """
         Fit KDE model
 
@@ -135,9 +126,9 @@ class KernelDensityEstimator:
         self.X_train = X
 
         if isinstance(self.bandwidth, str):
-            if self.bandwidth == 'scott':
+            if self.bandwidth == "scott":
                 bw = self._scott_bandwidth(X)
-            elif self.bandwidth == 'silverman':
+            elif self.bandwidth == "silverman":
                 bw = self._silverman_bandwidth(X)
             else:
                 raise ValueError(f"Unknown bandwidth method: {self.bandwidth}")
@@ -196,13 +187,7 @@ class GaussianMixtureModeler:
     Fits data as mixture of Gaussian components
     """
 
-    def __init__(
-        self,
-        n_components: int = 3,
-        covariance_type: str = 'full',
-        max_iter: int = 200,
-        n_init: int = 10
-    ):
+    def __init__(self, n_components: int = 3, covariance_type: str = "full", max_iter: int = 200, n_init: int = 10):
         """
         Args:
             n_components: Number of mixture components
@@ -216,11 +201,11 @@ class GaussianMixtureModeler:
             covariance_type=covariance_type,
             max_iter=max_iter,
             n_init=n_init,
-            random_state=42
+            random_state=42,
         )
         self.fitted = False
 
-    def fit(self, X: np.ndarray) -> 'GaussianMixtureModeler':
+    def fit(self, X: np.ndarray) -> "GaussianMixtureModeler":
         """
         Fit GMM model
 
@@ -264,7 +249,7 @@ class GaussianMixtureModeler:
 
         return self.gmm.score_samples(X)
 
-    def sample(self, n_samples: int = 1) -> Tuple[np.ndarray, np.ndarray]:
+    def sample(self, n_samples: int = 1) -> tuple[np.ndarray, np.ndarray]:
         """
         Generate samples from fitted distribution
 
@@ -285,13 +270,13 @@ class GaussianMixtureModeler:
             raise ValueError("Must call fit() first")
 
         return {
-            'weights': self.gmm.weights_,
-            'means': self.gmm.means_,
-            'covariances': self.gmm.covariances_,
-            'converged': self.gmm.converged_,
-            'n_iter': self.gmm.n_iter_,
-            'bic': self.gmm.bic(self.gmm.means_),
-            'aic': self.gmm.aic(self.gmm.means_)
+            "weights": self.gmm.weights_,
+            "means": self.gmm.means_,
+            "covariances": self.gmm.covariances_,
+            "converged": self.gmm.converged_,
+            "n_iter": self.gmm.n_iter_,
+            "bic": self.gmm.bic(self.gmm.means_),
+            "aic": self.gmm.aic(self.gmm.means_),
         }
 
 
@@ -301,10 +286,7 @@ class PercentileEstimator:
     """
 
     @staticmethod
-    def compute_percentiles(
-        data: np.ndarray,
-        percentiles: Union[list, np.ndarray] = None
-    ) -> dict:
+    def compute_percentiles(data: np.ndarray, percentiles: list | np.ndarray = None) -> dict:
         """
         Calculate percentile values
 
@@ -320,18 +302,18 @@ class PercentileEstimator:
 
         result = {}
         for p in percentiles:
-            result[f'p{p}'] = np.percentile(data, p)
+            result[f"p{p}"] = np.percentile(data, p)
 
         return result
 
     @staticmethod
     def construct_target_range(
         data: np.ndarray,
-        method: str = 'iqr',
+        method: str = "iqr",
         lower_percentile: float = 25,
         upper_percentile: float = 75,
-        iqr_multiplier: float = 1.5
-    ) -> Tuple[float, float]:
+        iqr_multiplier: float = 1.5,
+    ) -> tuple[float, float]:
         """
         Construct Central Target Range (CTR)
 
@@ -345,13 +327,13 @@ class PercentileEstimator:
         Returns:
             (lower_bound, upper_bound)
         """
-        if method == 'iqr':
+        if method == "iqr":
             q1 = np.percentile(data, 25)
             q3 = np.percentile(data, 75)
             iqr = q3 - q1
             lower = q1 - iqr_multiplier * iqr
             upper = q3 + iqr_multiplier * iqr
-        elif method == 'percentile':
+        elif method == "percentile":
             lower = np.percentile(data, lower_percentile)
             upper = np.percentile(data, upper_percentile)
         else:
@@ -360,10 +342,7 @@ class PercentileEstimator:
         return lower, upper
 
     @staticmethod
-    def percentile_band(
-        data: np.ndarray,
-        confidence: float = 0.95
-    ) -> Tuple[float, float]:
+    def percentile_band(data: np.ndarray, confidence: float = 0.95) -> tuple[float, float]:
         """
         Calculate confidence band using percentiles
 
@@ -398,12 +377,8 @@ class BootstrapAnalyzer:
         self.rng = np.random.RandomState(random_state)
 
     def bootstrap_confidence_interval(
-        self,
-        data: np.ndarray,
-        statistic: callable = np.mean,
-        confidence: float = 0.95,
-        method: str = 'percentile'
-    ) -> Tuple[float, float, float]:
+        self, data: np.ndarray, statistic: callable = np.mean, confidence: float = 0.95, method: str = "percentile"
+    ) -> tuple[float, float, float]:
         """
         Calculate bootstrap confidence interval
 
@@ -428,10 +403,10 @@ class BootstrapAnalyzer:
 
         # Confidence interval
         alpha = 1 - confidence
-        if method == 'percentile':
+        if method == "percentile":
             lower = np.percentile(bootstrap_stats, alpha / 2 * 100)
             upper = np.percentile(bootstrap_stats, (1 - alpha / 2) * 100)
-        elif method == 'bca':
+        elif method == "bca":
             # Bias-corrected accelerated (simplified version)
             lower, upper = self._bca_interval(data, bootstrap_stats, statistic, confidence)
         else:
@@ -440,12 +415,8 @@ class BootstrapAnalyzer:
         return point_estimate, lower, upper
 
     def _bca_interval(
-        self,
-        data: np.ndarray,
-        bootstrap_stats: np.ndarray,
-        statistic: callable,
-        confidence: float
-    ) -> Tuple[float, float]:
+        self, data: np.ndarray, bootstrap_stats: np.ndarray, statistic: callable, confidence: float
+    ) -> tuple[float, float]:
         """Bias-corrected accelerated bootstrap interval (simplified)"""
         # For simplicity, using percentile method
         # Full BCA requires jackknife estimation
@@ -454,11 +425,7 @@ class BootstrapAnalyzer:
         upper = np.percentile(bootstrap_stats, (1 - alpha / 2) * 100)
         return lower, upper
 
-    def bootstrap_variance(
-        self,
-        data: np.ndarray,
-        statistic: callable = np.mean
-    ) -> float:
+    def bootstrap_variance(self, data: np.ndarray, statistic: callable = np.mean) -> float:
         """
         Estimate variance of a statistic using bootstrap
 
